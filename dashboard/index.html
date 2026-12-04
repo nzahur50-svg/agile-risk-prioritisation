@@ -1,0 +1,403 @@
+<meta charset="utf-8">
+<title>Agile Risk Prioritiser</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a tool shown to a supervisor
+   IDEA a transit-control board: the project's risk "signal", then the queue of risks in the order to act on them
+   PICTURE the live result: risk-level probability strip + ranked "address first" list + action grid
+   COLOUR deep green ground for the header band, white page, lime-white tint, coral for trouble; risk scale green-amber-orange-red
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: inputs left (narrow), result right (wide); phone: title, result, then inputs */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#11201c,#e7efe9);--mute:light-dark(#5b6b66,#9fb0aa);
+--line:light-dark(#dde5e2,#2a3632);--panel:light-dark(#f5f8f6,#16201d);--head:#00463c;--headink:#e6f5c8;
+--tint:light-dark(#e6f5c8,#1f3b2a);--coral:#ff6f59;
+--low:light-dark(#2f8f6f,#4fb58f);--med:light-dark(#c9a227,#d8b546);--high:light-dark(#e07a3f,#ec8d55);--crit:light-dark(#c0392b,#e0574a);
+--acc:light-dark(#00463c,#7fd1b5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:var(--headink);padding-block:22px 0}
+header h1{font-size:clamp(28px,4vw,40px);color:#fff}
+header p{margin:6px 0 16px;max-width:70ch;color:var(--headink)}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:transparent;border:0;color:var(--headink);font:600 15px Inter,sans-serif;padding:12px 14px;border-radius:8px 8px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:hover{text-decoration:underline}
+main{padding-block:22px 48px}
+.note{font-size:13px;color:var(--mute)}
+.sim{display:grid;gap:22px}
+@media(min-width:960px){.sim{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.inputs{order:2}
+@media(min-width:960px){.inputs{order:0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+label.f{display:block;margin:10px 0 2px;font-weight:500;font-size:14px}
+.f small{color:var(--mute);font-weight:400}
+select,input[type=number]{font:15px Inter,sans-serif;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--acc)}
+details summary{cursor:pointer;font-weight:600;margin-top:14px}
+.btn{font:600 14px Inter,sans-serif;padding:8px 12px;border-radius:6px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+.btn.solid{background:var(--acc);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.result{display:grid;gap:18px}
+.signal{display:grid;gap:14px}
+@media(min-width:700px){.signal{grid-template-columns:minmax(0,230px) minmax(0,1fr);align-items:center}}
+.big{font:700 clamp(40px,6vw,60px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em}
+.strip{display:flex;height:38px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.strip div{display:flex;align-items:center;justify-content:center;color:#fff;font:600 13px Inter;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin-top:6px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.kpi{font:700 22px "Inter Tight";white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line);padding:6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bar{height:12px;background:var(--acc);border-radius:2px;min-width:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap;border:1px solid currentColor}
+.t-act{color:var(--crit)}.t-esc{color:var(--high)}.t-fix{color:var(--low)}.t-acc{color:var(--mute)}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.q{border-radius:8px;padding:10px;min-height:110px;border:1px solid var(--line)}
+.q h3{font-size:16px;margin-bottom:2px}.q p{margin:0 0 6px;font-size:12px;color:var(--mute)}
+.q.act{background:color-mix(in srgb,var(--crit) 12%,var(--bg))}.q.esc{background:color-mix(in srgb,var(--high) 12%,var(--bg))}
+.q.fix{background:color-mix(in srgb,var(--low) 12%,var(--bg))}.q.acc{background:var(--panel)}
+.chip{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:20px;background:var(--bg);border:1px solid var(--line);font-size:12.5px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+section[hidden]{display:none!important}
+.cols{display:grid;gap:22px}
+@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps{counter-reset:s;display:grid;gap:12px}
+@media(min-width:800px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step{border-top:3px solid var(--acc);padding-top:10px}
+.step h3{font-size:18px;margin-bottom:4px}
+.step p{margin:0;font-size:14.5px}
+.cm td{text-align:center;font-variant-numeric:tabular-nums}
+h2{font-size:24px;margin:0 0 8px}
+.lead{font-size:16px;max-width:75ch}
+@media(max-width:760px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:2em minmax(0,1fr);gap:2px 8px;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;grid-column:2}.stack td:first-child{grid-column:1;grid-row:1 / span 6}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-size:13px}.stack td.n{text-align:left}}
+.warn{border-left:3px solid var(--coral);padding:8px 12px;background:var(--panel);font-size:14px}
+</style>
+
+<header class="pad"><div class="wrap">
+  <h1>Agile Risk Prioritiser</h1>
+  <p>Describe an agile IT project. The model estimates its risk level, then ranks the risks to address first by how much fixing each one lowers the chance of a High or Critical rating, and by whether the team can control it.</p>
+  <nav role="tablist">
+    <button role="tab" data-tab="sim" aria-selected="true">Simulate a project</button>
+    <button role="tab" data-tab="how" aria-selected="false">How it works</button>
+    <button role="tab" data-tab="ev" aria-selected="false">Model evidence</button>
+    <button role="tab" data-tab="s2" aria-selected="false">Stage 2 status</button>
+  </nav>
+</div></header>
+
+<main class="pad"><div class="wrap">
+
+<section id="tab-sim">
+  <div class="sim">
+    <aside class="panel inputs" aria-label="Project inputs">
+      <label class="f" for="preset">Start from</label>
+      <select id="preset"></select>
+      <p class="note" id="presetNote"></p>
+      <div class="row"><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="reset">Reset to preset</button></div>
+      <details open><summary>Risk factors (22 published risks)</summary><div id="levers"></div></details>
+      <details><summary>Project context (26 other factors)</summary><div id="context"></div></details>
+    </aside>
+
+    <div class="result">
+      <div class="panel signal">
+        <div>
+          <div class="note">Predicted risk level</div>
+          <div class="big" id="level">–</div>
+          <div class="note" id="actual"></div>
+        </div>
+        <div>
+          <div class="strip" id="strip"></div>
+          <div class="legend" id="legend"></div>
+          <div class="row" style="margin-top:10px;gap:22px">
+            <div><div class="note">Chance of High or Critical</div><div class="kpi" id="phc">–</div></div>
+            <div><div class="note">Change since preset</div><div class="kpi" id="delta">–</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between"><h2>Address first</h2><button class="btn solid" id="applyAll">Apply steps 1–3</button></div>
+        <p class="note" style="margin-top:2px">An action plan. For each of the 22 risks the model tries a better but realistic value (a typical value from the 1,381 projects). It takes the change that lowers the chance of High or Critical most, keeps it, and repeats. <b>Alone</b> is what that change would do by itself, in percentage points. <b>Chance after</b> is the chance once steps 1 to that step are all done. <b>Try</b> applies one step.</p>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>#</th><th>Risk (published item)</th><th>Change</th><th style="text-align:right">Alone</th><th>Chance after</th><th>Action</th><th></th></tr></thead>
+          <tbody id="recs"></tbody>
+        </table></div>
+        <p class="note" id="norecs" hidden>No change to the 22 risk factors lowers the risk any further: this project is already in good shape on them.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Action grid</h2>
+        <p class="note" style="margin-top:-4px">Importance comes from the model for <i>this</i> project: high = one of the first five steps of the plan (numbered). Control comes from the published Keil–Wallace quadrant of each risk for now; Stage 2 practitioner ratings will replace it. Click a risk's control tag in the table to change it.</p>
+        <div class="grid4">
+          <div class="q fix"><h3>Fix if cheap</h3><p>Lower importance, team can control</p><div id="q-fix"></div></div>
+          <div class="q act"><h3>Act first</h3><p>High importance, team can control</p><div id="q-act"></div></div>
+          <div class="q acc"><h3>Accept and watch</h3><p>Lower importance, outside the team</p><div id="q-acc"></div></div>
+          <div class="q esc"><h3>Escalate</h3><p>High importance, outside the team</p><div id="q-esc"></div></div>
+        </div>
+        <div class="axis"><span>← lower importance for this project</span><span>higher importance →</span></div>
+      </div>
+      <p class="note">Model: multinomial logistic regression trained on 1,381 simulated agile IT projects (Kaggle “Project management Risk Raw”). It shows how the method works; it is not validated on real company data.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tab-how" hidden>
+  <h2>What happens when you change a factor</h2>
+  <p class="lead">The tool follows the same steps as the research. The method is described in full in the manuscript.</p>
+  <div class="steps" style="margin-top:16px">
+    <div class="step"><h3>1. Describe the project</h3><p>48 factors, for example team experience, technical-environment stability and stakeholder engagement. 22 of them match risks in the published list of Wallace and Keil (2004).</p></div>
+    <div class="step"><h3>2. Turn it into numbers</h3><p>Number factors are rescaled so that 0 means “average project” and 1 means “one typical spread above average”. Each category (e.g. “Junior”) becomes a 0/1 switch.</p></div>
+    <div class="step"><h3>3. Score each risk level</h3><p>Logistic regression gives each level a score: a weighted sum of the numbers. The weights were learned from the 1,381 projects. Scores become probabilities that add to 100%.</p></div>
+    <div class="step"><h3>4. Pick the most likely level</h3><p>The level with the highest probability is the prediction. In testing on projects the model had not seen, it was right 62% of the time and within one level 96% of the time.</p></div>
+    <div class="step"><h3>5. Try improvements</h3><p>For each of the 22 risks the tool re-scores the project with a better, realistic value and records how much the chance of High or Critical falls. That is the risk's importance for this project.</p></div>
+    <div class="step"><h3>6. Sort into actions</h3><p>Importance × control gives four groups (Keil et al., 1998): act first, escalate, fix if cheap, accept and watch. Control will come from practitioner ratings in Stage 2.</p></div>
+  </div>
+  <div class="warn" style="margin-top:22px">The project records are simulated, so the tool demonstrates a method; it does not prove which risks matter in real companies. That is what the practitioner survey (Stage 2) is for.</div>
+</section>
+
+<section id="tab-ev" hidden>
+  <h2 id="evTitle">Logistic regression beat the baseline in every one of the five tests</h2>
+  <p class="lead" id="evLead"></p>
+  <div class="cols" style="margin-top:12px">
+    <div class="panel"><h3>Macro F1 on unseen projects, each split</h3><p class="note">Higher is better. 1.0 would be perfect on all four levels.</p><div id="seedChart"></div></div>
+    <div class="panel"><h3>How often each level was found (recall)</h3><p class="note">Logistic regression, mean over five splits.</p><div id="classChart"></div></div>
+    <div class="panel"><h3>Factors that mattered most to the model</h3><p class="note">Drop in macro F1 when the factor is shuffled (permutation importance). ★ = in the top 12 in all five splits.</p><div id="impChart"></div></div>
+    <div class="panel"><h3>Mistakes on one test set (split 11)</h3><p class="note">Rows: true level. Columns: predicted. Diagonal = correct.</p><div class="scroll" id="cm"></div>
+      <h3 style="margin-top:18px">Refinements</h3><div class="scroll" id="refine"></div></div>
+  </div>
+</section>
+
+<section id="tab-s2" hidden>
+  <h2>Stage 2 has not collected data yet</h2>
+  <p class="lead">Practitioners will rate the 53 published risks (Wallace and Keil, 2004) for importance and for how much the team can control them (Keil et al., 1998). Those ratings will replace the provisional control column in the action grid and test whether the model's ranking agrees with practitioners (H2).</p>
+  <div class="scroll"><table style="margin-top:12px">
+    <thead><tr><th>Step</th><th>What will be done</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Comprehension check</td><td>Three practitioners read the form; only the agile framing text may change</td><td>Planned</td></tr>
+      <tr><td>Recruitment</td><td>LinkedIn messages, MS PM cohort, agile groups; target 30–40 valid raters, minimum 20</td><td>Pending</td></tr>
+      <tr><td>Screening</td><td>Remove failed attention checks, &gt;20% blank, or the same answer everywhere</td><td>Planned</td></tr>
+      <tr><td>Agreement</td><td>Cronbach's α, Kendall's W, Fleiss' κ</td><td>Planned</td></tr>
+      <tr><td>H2</td><td>Spearman correlation of model ranking vs practitioner ranking over the 22 mapped risks</td><td>Planned</td></tr>
+      <tr><td>Action grid</td><td>Practitioner control ratings replace the published quadrants used here</td><td>Planned</td></tr>
+    </tbody></table></div>
+</section>
+
+</div></main>
+
+<script src="model.js"></script>
+<script>
+{
+const M = window.RISK_MODEL;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV = M.levels, COL = ['var(--low)','var(--med)','var(--high)','var(--crit)'];
+const levers = M.factors.filter(f => M.factor_meta[f].risk_items).sort((a,b) => M.factor_meta[a].importance_rank - M.factor_meta[b].importance_rank);
+const context = M.factors.filter(f => !M.factor_meta[f].risk_items);
+const pct = x => (100*x).toFixed(0) + '%';
+const HIGH_IMPACT = 0.03;
+let state = {}, base = {}, history = [], control = {};
+levers.forEach(f => control[f] = M.factor_meta[f].control);
+
+function encode(v){
+  const x = [];
+  M.numeric.forEach(c => { const m = M.num_meta[c]; x.push(m.sd ? (Number(v[c]) - m.mean)/m.sd : 0); });
+  M.categorical.forEach(c => { M.cat_meta[c].levels.slice(1).forEach(lv => x.push(v[c] === lv ? 1 : 0)); });
+  return x;
+}
+function probs(v){
+  const x = encode(v), d = x.length;
+  const z = M.weights.map(w => w[d] + x.reduce((s, xj, j) => s + w[j]*xj, 0));
+  const m = Math.max(...z), e = z.map(t => Math.exp(t - m)), s = e.reduce((a,b) => a+b, 0);
+  return e.map(t => t/s);
+}
+const phc = p => p[2] + p[3];
+function fmt(c, val){
+  if (M.factor_meta[c].type === 'categorical') return val;
+  const m = M.num_meta[c];
+  if (c === 'Project_Budget_USD') return '$' + Math.round(val/1000).toLocaleString() + 'k';
+  return Number(val).toFixed(m.decimals);
+}
+// Order of each category from worst to best. Levels in the same inner list count as equal.
+const ORDER = {
+  Tech_Environment_Stability: [['Legacy/Unstable'], ['Mixed'], ['Modern/Stable']],
+  Org_Process_Maturity: [['Ad-hoc'], ['Defined'], ['Managed'], ['Optimizing']],
+  Stakeholder_Engagement_Level: [['Poor'], ['Low'], ['Medium'], ['High'], ['Excellent']],
+  Team_Experience_Level: [['Junior'], ['Mixed'], ['Senior'], ['Expert']],
+  Resource_Contention_Level: [['High'], ['Medium'], ['Low']],
+  Technology_Familiarity: [['New'], ['Familiar'], ['Expert']],
+  Executive_Sponsorship: [['Weak'], ['Moderate'], ['Strong']],
+  Requirement_Stability: [['Volatile'], ['Moderate'], ['Stable']],
+  Project_Manager_Experience: [['Junior PM'], ['Mid-level PM'], ['Senior PM', 'Certified PM']],
+};
+const MAX_STEPS_UP = 2;   // a realistic improvement: at most two levels better
+function candidates(c, v){
+  if (M.factor_meta[c].type === 'categorical'){
+    const o = ORDER[c], r = o.findIndex(g => g.includes(v[c]));
+    return o.slice(r + 1, r + 1 + MAX_STEPS_UP).flat();
+  }
+  const m = M.num_meta[c];   // a typical value on the better side: the 25th or 75th percentile
+  return (m.spearman >= 0 ? [m.p25] : [m.p75]).filter(t => (m.spearman >= 0 ? t < v[c] : t > v[c]));
+}
+// "risk score" = log-odds of High/Critical; used only to break ties when the chance is already near 0% or 100%
+const score = p => Math.log((phc(p) + 1e-9) / (1 - phc(p) + 1e-9));
+function bestChange(v, c){
+  let best = null;
+  candidates(c, v).forEach(t => {
+    if (t === v[c]) return;
+    const p = probs({...v, [c]: t}), r = {t, p: phc(p), s: score(p)};
+    if (!best || r.p < best.p - 1e-6 || (Math.abs(r.p - best.p) <= 1e-6 && r.s < best.s)) best = r;
+  });
+  return best;
+}
+// Greedy action plan: take the single change that lowers the chance most, apply it, repeat with the rest.
+function plan(v){
+  let cur = {...v}, used = new Set(), steps = [];
+  for (let i = 0; i < 10; i++){
+    const p0 = probs(cur), now = phc(p0), s0 = score(p0);
+    let pick = null;
+    levers.forEach(c => {
+      if (used.has(c)) return;
+      const b = bestChange(cur, c); if (!b) return;
+      if (!pick || b.p < pick.p - 1e-6 || (Math.abs(b.p - pick.p) <= 1e-6 && b.s < pick.s)) pick = {c, ...b};
+    });
+    if (!pick || now < 0.03 || now - pick.p < 0.005) break;
+    const alone = now === phc(probs(v)) ? now - pick.p : Math.max(0, phc(probs(v)) - phc(probs({...v, [pick.c]: pick.t})));
+    steps.push({c: pick.c, from: cur[pick.c], target: pick.t, after: pick.p, alone});
+    cur = {...cur, [pick.c]: pick.t}; used.add(pick.c);
+  }
+  return steps;
+}
+const QUAD = {act:['Act first','t-act'], esc:['Escalate','t-esc'], fix:['Fix if cheap','t-fix'], acc:['Accept and watch','t-acc']};
+const quad = (c, high) => (high ? (control[c] === 'high' ? 'act' : 'esc') : (control[c] === 'high' ? 'fix' : 'acc'));
+
+function inputFor(c){
+  const meta = M.factor_meta[c], id = 'in-' + c;
+  const hint = meta.risk_topic ? `<small> · ${esc(meta.risk_topic)}</small>` : '';
+  if (meta.type === 'categorical'){
+    const opts = M.cat_meta[c].levels.map(l => `<option${l === state[c] ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    return `<label class="f" for="${id}">${esc(meta.label)}${hint}</label><select id="${id}" data-f="${c}">${opts}</select>`;
+  }
+  const m = M.num_meta[c], step = m.decimals ? Math.pow(10, -m.decimals) : 1;
+  const st = c === 'Project_Budget_USD' ? 1000 : step;
+  return `<label class="f" for="${id}">${esc(meta.label)}${hint}</label><div class="rng"><input type="range" id="${id}" data-f="${c}" min="${m.min}" max="${m.max}" step="${st}" value="${state[c]}"><input type="number" id="${id}-n" data-f="${c}" min="${m.min}" max="${m.max}" step="${st}" value="${state[c]}" aria-label="${esc(meta.label)} value"></div>`;
+}
+function buildInputs(){
+  $('levers').innerHTML = levers.map(inputFor).join('');
+  $('context').innerHTML = context.map(inputFor).join('');
+}
+function syncInputs(){
+  M.factors.forEach(c => {
+    const a = $('in-' + c), b = $('in-' + c + '-n');
+    if (a) a.value = state[c]; if (b) b.value = state[c];
+  });
+}
+function setValue(c, val, record = true){
+  if (record) { history.push({...state}); $('undo').disabled = false; }
+  state[c] = M.factor_meta[c].type === 'categorical' ? val : Number(val);
+  syncInputs(); update();
+}
+document.addEventListener('input', e => {
+  const c = e.target.dataset && e.target.dataset.f; if (!c) return;
+  if (e.target.type === 'range' || e.target.type === 'number'){
+    const b = e.target.type === 'range' ? $('in-' + c + '-n') : $('in-' + c); if (b) b.value = e.target.value;
+  }
+});
+document.addEventListener('change', e => {
+  const c = e.target.dataset && e.target.dataset.f; if (!c) return;
+  if (e.target.value === '' || isNaN(Number(e.target.value)) && M.factor_meta[c].type !== 'categorical') return;
+  setValue(c, e.target.value);
+});
+
+function update(){
+  const p = probs(state), k = p.indexOf(Math.max(...p));
+  $('level').textContent = LV[k]; $('level').style.color = COL[k];
+  $('strip').innerHTML = p.map((x,i) => `<div style="width:${(100*x).toFixed(2)}%;background:${COL[i]}" title="${LV[i]} ${pct(x)}">${x > .09 ? pct(x) : ''}</div>`).join('');
+  $('legend').innerHTML = p.map((x,i) => `<span><span class="sw" style="background:${COL[i]}"></span>${LV[i]} ${pct(x)}</span>`).join('');
+  const now = phc(p), was = phc(probs(base));
+  $('phc').textContent = pct(now);
+  const d = Math.round(100*(now - was));
+  $('delta').textContent = d === 0 ? '0 points' : (d > 0 ? '+' : '−') + Math.abs(d) + ' points';
+  $('delta').style.color = d < 0 ? 'var(--low)' : d > 0 ? 'var(--crit)' : 'inherit';
+  const steps = plan(state), inPlan = new Set(steps.slice(0, 5).map(s => s.c));
+  $('norecs').hidden = steps.length > 0;
+  $('applyAll').disabled = steps.length === 0;
+  $('recs').innerHTML = steps.map((r, i) => {
+    const meta = M.factor_meta[r.c], q = QUAD[quad(r.c, i < 5)];
+    return `<tr><td class="n">${i+1}</td>
+      <td><b>${esc(meta.risk_topic)}</b><br><span class="note">${esc(meta.label)} · item ${meta.risk_items.join(', ')} · ${esc(meta.quadrant_name)}</span></td>
+      <td data-l="Change">${esc(fmt(r.c, r.from))} → <b>${esc(fmt(r.c, r.target))}</b></td>
+      <td class="n" data-l="Alone">−${(100*r.alone).toFixed(1)}</td>
+      <td style="min-width:130px" data-l="Chance after"><div class="row" style="flex-wrap:nowrap;gap:6px;display:inline-flex;width:70%"><div class="bar" style="width:${(70*r.after).toFixed(1)}%;background:${COL[r.after >= .5 ? 3 : r.after >= .25 ? 2 : 1]}"></div><span class="n">${pct(r.after)}</span></div></td>
+      <td><button class="tag ${q[1]}" style="background:none;cursor:pointer" data-toggle="${r.c}" title="Control: ${control[r.c]}. Click to switch.">${q[0]}</button></td>
+      <td><button class="btn" data-try="${i}">Try</button></td></tr>`;
+  }).join('');
+  const groups = {act:[], esc:[], fix:[], acc:[]};
+  levers.forEach(c => groups[quad(c, inPlan.has(c))].push(c));
+  Object.keys(groups).forEach(g => {
+    const list = groups[g].sort((a,b) => (inPlan.has(b) - inPlan.has(a)));
+    $('q-' + g).innerHTML = list.length ? list.map(c => `<span class="chip" title="${esc(M.factor_meta[c].label)}"${inPlan.has(c) ? ' style="font-weight:600;border-color:currentColor"' : ''}>${inPlan.has(c) ? (steps.findIndex(s => s.c === c) + 1) + '. ' : ''}${esc(M.factor_meta[c].risk_topic)}</span>`).join('') : '<span class="note">none</span>';
+  });
+  window._steps = steps;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-try]');
+  if (t){ const r = window._steps[+t.dataset.try]; if (r) setValue(r.c, r.target); return; }
+  if (e.target.id === 'applyAll'){
+    history.push({...state}); $('undo').disabled = false;
+    window._steps.slice(0, 3).forEach(r => state[r.c] = r.target); syncInputs(); update(); return;
+  }
+  const g = e.target.closest('[data-toggle]');
+  if (g){ const c = g.dataset.toggle; control[c] = control[c] === 'high' ? 'low' : 'high'; update(); return; }
+  const tab = e.target.closest('[data-tab]');
+  if (tab){
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b === tab));
+    ['sim','how','ev','s2'].forEach(n => $('tab-' + n).hidden = n !== tab.dataset.tab);
+  }
+});
+$('undo').onclick = () => { if (!history.length) return; state = history.pop(); $('undo').disabled = !history.length; syncInputs(); update(); };
+$('reset').onclick = () => loadPreset($('preset').value);
+function loadPreset(id){
+  const p = M.presets.find(x => x.id === id);
+  base = {...p.values}; state = {...p.values}; history = []; $('undo').disabled = true;
+  $('presetNote').textContent = p.note;
+  $('actual').textContent = p.actual ? 'Label in the dataset: ' + p.actual : '';
+  buildInputs(); update();
+}
+$('preset').innerHTML = M.presets.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+$('preset').onchange = e => loadPreset(e.target.value);
+loadPreset(M.presets[0].id);
+
+// ---------- evidence tab ----------
+const E = M.evidence, S = E.summary;
+const f3 = x => x.toFixed(3);
+$('evLead').textContent = `Each model was trained on ${E.n_train} projects and tested on ${E.n_test} projects it had never seen, five times with a different random split (seeds ${E.seeds.join(', ')}). Logistic regression reached a macro F1 of ${f3(S.logreg.macro_f1.mean)} against ${f3(S.baseline.macro_f1.mean)} for the “always guess Medium” baseline and ${f3(S.rf.macro_f1.mean)} for the random forest. Its accuracy was ${pct(S.logreg.accuracy.mean)}, and ${pct(S.logreg.within_one.mean)} of its predictions were within one level of the truth.`;
+const hbar = (label, v, max, color, txt) => `<div style="display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:5px 0"><span style="font-size:13.5px">${label}</span><div class="bar" style="width:${(100*v/max).toFixed(1)}%;background:${color}"></div><span class="n" style="font-size:13px;text-align:right">${txt}</span></div>`;
+$('seedChart').innerHTML = E.per_seed.map(s => `<div style="margin-top:8px"><b style="font-size:13px">Split ${s.seed}</b>` +
+  hbar('Logistic regression', s.logreg, 1, 'var(--acc)', f3(s.logreg)) + hbar('Random forest', s.rf, 1, 'var(--mute)', f3(s.rf)) + hbar('Baseline', s.baseline, 1, 'var(--line)', f3(s.baseline)) + '</div>').join('');
+$('classChart').innerHTML = LV.map((l,i) => hbar(l, E.per_class.logreg[l].recall, 1, COL[i], pct(E.per_class.logreg[l].recall))).join('') +
+  `<p class="note">Random forest found only ${pct(E.per_class.rf.High.recall)} of High projects, logistic regression ${pct(E.per_class.logreg.High.recall)}. Weighting training projects by class lifted High to ${pct(0.451)} and Critical to ${pct(0.645)}.</p>`;
+const top = E.importance.slice(0, 15), imax = top[0].value;
+$('impChart').innerHTML = top.map(r => hbar((E.top12_all_splits.includes(r.factor) ? '★ ' : '') + esc(r.factor.replace(/_/g,' ')), r.value, imax, M.factor_meta[r.factor].risk_items ? 'var(--acc)' : 'var(--mute)', r.value.toFixed(3))).join('') +
+  `<p class="note">Green = one of the 22 published risks; grey = project context.</p>`;
+$('cm').innerHTML = `<table class="cm"><thead><tr><th>True ↓ / Predicted →</th>${LV.map(l => `<th style="text-align:center">${l}</th>`).join('')}</tr></thead><tbody>` +
+  E.confusion_seed11.map((row,i) => `<tr><th>${LV[i]}</th>${row.map((v,j) => `<td style="background:${i===j ? 'color-mix(in srgb,var(--low) 25%,var(--bg))' : Math.abs(i-j) > 1 && v ? 'color-mix(in srgb,var(--crit) 18%,var(--bg))' : 'transparent'}">${v}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
+const R = E.refinement;
+$('refine').innerHTML = `<table><thead><tr><th>Variant</th><th style="text-align:right">Macro F1</th></tr></thead><tbody>
+<tr><td>All 48 factors</td><td class="n">${f3(S.logreg.macro_f1.mean)}</td></tr>
+<tr><td>Class-weighted (finds more High/Critical)</td><td class="n">${f3(R.lr_weighted.macro_f1.mean)}</td></tr>
+<tr><td>Only 12 strongest factors</td><td class="n">${f3(R.lr_top12.macro_f1.mean)}</td></tr>
+<tr><td>Applied to non-IT projects</td><td class="n">${f3(R.transfer_non_it.macro_f1.mean)}</td></tr></tbody></table>`;
+}
+</script>

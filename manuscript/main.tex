@@ -1,0 +1,482 @@
+\documentclass[lettersize,journal]{IEEEtran}
+\usepackage{amsmath,amsfonts}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+
+% Red marker for values that only the author can supply (Stage 2 data, institution).
+\newcommand{\fillin}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+\begin{document}
+
+\title{Prioritising Risks in Agile IT Projects: A Model-Based Ranking of Risk Factors Checked Against Practitioner Judgement of Importance and Manageability}
+
+\author{Naima~Zahur
+\thanks{N. Zahur is with the MS Project Management programme (Roll No. 2530-6002), Computer Applications in Project Management, Fall 2026, \fillin{Institution name}.}%
+\thanks{Second draft of the research manuscript (Deliverable 2), \fillin{dec 8} 2026.}}
+
+\markboth{Computer Applications in Project Management --- Semester Research Project, Deliverable 2}%
+{Zahur: Prioritising Risks in Agile IT Projects}
+
+\maketitle
+
+\begin{abstract}
+Agile IT teams cannot address every risk at once, yet machine-learning studies of project risk mostly report predictive accuracy and rarely ask which of the factors a model finds important a team can actually change, or whether practitioners agree with the model's ranking. This study proposes and executes a two-stage procedure. In Stage~1, two classifiers---multinomial logistic regression and a random forest---were trained to predict the four-level risk label of 1,381 agile IT project records (Agile, Scrum and Kanban) in a public dataset of simulated projects, using 48 project factors, five stratified 70/30 train--test splits and a majority-class baseline. Logistic regression reached a macro~F1 of 0.600 (range 0.580--0.613) against 0.138 for the baseline and 0.429 for the random forest; 96\% of its predictions were within one risk level, and it beat the baseline in every split (exact McNemar $p<10^{-9}$), supporting H1. Permutation importance ranked technical-environment stability, organisational process maturity and stakeholder engagement highest; only four factors stayed in the top~12 across all splits, and the frequency of change requests, often cited as a leading agile risk, ranked 45th of 48. Refinement experiments showed that weighting the training projects by class raised recall for High projects from 0.39 to 0.45 and for Critical projects from 0.56 to 0.65 at an unchanged macro F1 (0.592), whereas a reduced 12-factor model lost substantial accuracy (macro F1 0.484). In Stage~2, rather than developing a new questionnaire, the study adopts the validated 53-item software project risk instrument of Wallace and Keil, rated on the two dimensions of the Keil et al. risk categorisation framework (perceived importance and perceived level of control), with background items adopted from a 2024 survey of agile professionals; 22 dataset factors are mapped to instrument items for the ranking comparison (H2), and the importance--control action grid is reported in Section~\ref{sec:stage2}. The study contributes a reproducible, standard-library analysis pipeline, a practitioner-validated route from a model ranking to a prioritised action list, and a cautionary test of how far simulated public project data reproduce practitioner priorities.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Project risk management, agile software development, risk prioritisation, machine learning, logistic regression, random forest, permutation importance, practitioner survey.
+\end{IEEEkeywords}
+
+%======================================================================
+\section{Introduction}
+\IEEEPARstart{R}{isk} cannot be removed from IT projects, and teams have limited time and budget, so the practical question is which risks to deal with first. Risk matrices and registers are widely used but have known weaknesses for prioritisation \cite{acebes2024}, much risk handling in practice is informal \cite{willumsen2024}, and in agile organisations explicit risk practices are used unevenly across ceremonies \cite{garcia2024}.
+
+Machine-learning (ML) studies now predict project risk, effort or schedule overrun from project data \cite{bauskar2024,sweilem2026,catana2026}, and some target agile work \cite{akpomedaye2025,almalki2025}. They mostly report how well a model predicts. They rarely say which of the factors the model finds important the project team can change within the time and budget available, and they rarely check whether the model's ranking matches the judgement of the practitioners who would act on it. Several also train on public Kaggle project data \cite{sweilem2026} or simulated data \cite{catana2026} whose link to real projects is not established.
+
+\textit{Problem statement.} It is not clear which project factors are most strongly associated with high risk in agile IT projects, which of those factors practitioners consider manageable within current time and budget, and whether a ranking learned from readily available project data agrees with practitioner judgement closely enough to guide what teams address first.
+
+This paper reports the execution of a two-stage study designed to answer that question (Fig.~\ref{fig:design}). Stage~1 develops and tests the analytical method on public project records; Stage~2 supplies real-world evidence from practitioner ratings; the two are compared and combined in an importance--manageability action grid. The paper makes four contributions: (i) a fully reproduced ML pipeline with a baseline, repeated splits and significance tests; (ii) a stability-aware, model-based factor ranking; (iii) refinement and robustness experiments that test the design choices; and (iv) a practitioner survey built from published, validated instruments, with a pre-specified factor-to-item crosswalk and analysis plan, that turns the ranking into a prioritised action list and tests whether the data reproduce practitioner priorities.
+
+%======================================================================
+\section{Related Work and Baselines}
+\subsection{Limits of traditional risk management}
+Probability--impact matrices rank risks by likelihood and impact but handle prioritisation poorly \cite{acebes2024}; real risk handling often happens outside the formal process \cite{willumsen2024}; and in Brazilian agile organisations 57\% of 273 professionals found agile methods insufficient for risk management, while prioritisation was fully implemented by only 89 of them \cite{garcia2024}. Surveys of IT professionals link risk-management components to project success \cite{selvakumar2024} and identify risk domains for agile IT \cite{bahaaudeen2025}.
+
+\subsection{Machine learning for project risk}
+Studies train models to predict project risk \cite{bauskar2024}, effort and early risk \cite{catana2026}, sprint outcomes \cite{alvandar2025} and schedule overrun \cite{sweilem2026}; classify risk text \cite{ferhati2025}; or identify risks from past infrastructure projects \cite{boamah2025}. Reviews summarise ML in agile project management \cite{perez2024a,perez2024b} and the risks of AI in project management \cite{siddiqui2025}. Practitioner studies document how agile teams and project professionals adopt AI tools and the organisational limits they face \cite{planotscher2026,pinzaru2025,kaczorowska2026,neumann2026}. Prediction accuracy is therefore well covered; the step from ``which factors predict risk'' to ``which of those can the team change, and do practitioners agree'' is not.
+
+\subsection{Practitioner instruments for rating software project risks}
+Keil et al. \cite{keil1998} asked three Delphi panels of experienced software project managers (Finland, Hong Kong and the U.S.; 41 participants) to identify and rate risk factors, and observed that the risks rated most important were often those the project manager could least control. They proposed a $2\times2$ framework on two dimensions---\textit{perceived relative importance} and \textit{perceived level of control}---with four quadrants: customer mandate (high importance, low control), scope and requirements (high importance, high control), execution (moderate importance, high control) and environment (moderate importance, low control). Wallace and Keil \cite{wallace2004cacm} turned the 53 risk factors from this line of work into survey items, mapped each item to a quadrant, and collected 7-point ratings from 507 software project managers of the PMI Information Systems special interest group; the same item pool underlies the validated six-dimension risk instrument of Wallace, Keil and Rai \cite{wallace2004ds}. Recent agile surveys describe practices rather than rate factors: Garcia et al. \cite{garcia2024} published an openly available questionnaire on risk practices, ceremonies and organisational context, piloted with ten professionals (Cronbach's $\alpha=0.73$). Following the supervisor's guidance to adopt existing instruments rather than develop new ones, Stage~2 combines these sources (Section~IV-C).
+
+\subsection{Baseline studies}
+Four studies serve as baselines (Table~\ref{tab:baselines}). Their full texts were appraised, and each weakness found was designed out of the present study.
+
+\begin{table*}[!t]
+\caption{Baseline Studies, What They Report, and How This Study Differs}
+\label{tab:baselines}
+\centering
+\footnotesize
+\begin{tabular}{p{2.0cm}p{5.1cm}p{4.4cm}p{4.6cm}}
+\toprule
+\textbf{Baseline} & \textbf{What the full text reports} & \textbf{Weakness found} & \textbf{How this study avoids it}\\
+\midrule
+Sweilem et al. \cite{sweilem2026} & Kaggle software-project data (4,517 records, 5 inputs); gradient boosting regression of schedule overrun; 10-fold CV; $R^2=0.835$. & Data described as real without documented origin; one model, no baseline; importance chart labelled ``weight by correlation''. & Data origin documented and treated as a limit; two models plus majority baseline; model-based permutation importance compared with simple associations.\\
+Akpomedaye et al. \cite{akpomedaye2025} & XGBoost with SMOTE and PCA; 106 constructed records (100\% accuracy) and credit-risk data (10,190 records, 89\% accuracy). & Not agile project data; reported class support equals the whole oversampled dataset, so results may not be held-out. & Agile IT project records; stratified held-out test set never oversampled; five splits.\\
+Ferhati et al. \cite{ferhati2025} & 2,000 text risk records; SVM, logistic regression, random forest, naive Bayes and XGBoost compared. & Classifies risk text rather than project factors. & Uses project factors; reports macro F1 alongside accuracy.\\
+Garcia et al. \cite{garcia2024} & Survey of 273 agile professionals; 1,042 LinkedIn invitations, 309 responses (29.65\%); pilot of 10, $\alpha=0.73$. & Describes practices; does not rank factors or ask which risks can be reduced within time and budget. & Stage~2 asks exactly that, using the same recruitment route and a pilot.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+%======================================================================
+\section{Research Questions and Hypotheses}
+\begin{itemize}
+\item \textbf{RQ1}: What limitations of traditional risk management are reported in recent literature? (Section~II.)
+\item \textbf{RQ2}: Which project factors are most strongly associated with higher risk level in the agile IT records?
+\item \textbf{RQ3}: How well can ML models predict the risk level of these records, compared with a simple baseline?
+\item \textbf{RQ4}: To what extent does the model-based ranking agree with agile IT practitioners' ratings of factor importance?
+\item \textbf{RQ5}: Which of the most important risks do practitioners judge to be within the team's control, and does this placement agree with the published Keil--Wallace quadrants?
+\end{itemize}
+\textbf{H1} (RQ3): at least one model achieves a higher macro F1 than the always-Medium baseline in all five splits. \textbf{H2} (RQ4): model-based importance of the 22 dataset factors that map to instrument items (Table~\ref{tab:crosswalk}) is positively associated with practitioners' mean importance ratings of those items (Spearman $\rho>0$, one-sided $\alpha=.05$). The study is descriptive, predictive and agreement-based; it makes no causal claims.
+
+%======================================================================
+\section{Research Methodology}
+\subsection{Final design}
+Fig.~\ref{fig:design} shows the final two-stage design. Stage~1 is method development on public records; Stage~2 is the source of real-world evidence. The only confirmatory tests are H1 and H2; everything else is descriptive. The model whose ranking is used for H2 (logistic regression) was fixed after the Stage~1 feasibility run and before any Stage~2 data were seen.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=blue!50!black, fill=blue!5, rounded corners=2pt, align=center, font=\scriptsize, minimum height=0.95cm, text width=2.35cm},
+  box2/.style={box, draw=green!40!black, fill=green!5},
+  box3/.style={box, draw=orange!70!black, fill=orange!8},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+  lab/.style={font=\scriptsize\bfseries, anchor=west}]
+\node[box] (s1) {\textbf{Select}\\1,381 IT projects\\(Agile/Scrum/Kanban)};
+\node[box, right=0.35cm of s1] (s2) {\textbf{Prepare}\\duplicates, ranges,\\missing as category};
+\node[box, right=0.35cm of s2] (s3) {\textbf{Associate}\\48 factors vs.\\Risk\_Level (RQ2)};
+\node[box, right=0.35cm of s3] (s4) {\textbf{Predict}\\baseline, LR, RF;\\5 splits (RQ3, H1)};
+\node[box, right=0.35cm of s4] (s5) {\textbf{Rank \& refine}\\permutation importance;\\refinements};
+\node[box2, below=0.75cm of s1] (t1) {\textbf{Adopt}\\53 published items;\\Keil dimensions};
+\node[box2, right=0.35cm of t1] (t2) {\textbf{Recruit}\\LinkedIn, cohort,\\communities};
+\node[box2, right=0.35cm of t2] (t3) {\textbf{Rate}\\importance and\\control (1--7)};
+\node[box2, right=0.35cm of t3] (t4) {\textbf{Agree}\\Kendall's $W$,\\Fleiss' $\kappa$};
+\node[box2, right=0.35cm of t4] (t5) {\textbf{Rank}\\practitioner means,\\bootstrap CIs};
+\node[box3, right=0.55cm of s5, yshift=-0.85cm] (c1) {\textbf{Compare}\\model vs. practitioner\\rank (RQ4, H2)};
+\node[box3, below=1.3cm of c1] (c2) {\textbf{Group}\\control vs. published\\quadrants (RQ5)};
+\node[box3, left=0.35cm of c2] (c3) {\textbf{Action grid}\\importance $\times$\\control};
+\foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5,t1/t2,t2/t3,t3/t4,t4/t5,c1/c2,c2/c3} \draw[arr] (\a) -- (\b);
+\draw[arr] (s5.east) -- ++(0.22,0) |- (c1.west);
+\draw[arr] (t5.east) -- ++(0.22,0) |- (c1.west);
+\node[lab, above=0.02cm of s1.north west] {Stage 1 --- method development on public simulated data};
+\node[lab, above=0.02cm of t1.north west] {Stage 2 --- real-world evidence from agile IT practitioners};
+\end{tikzpicture}}
+\caption{Final study design. Stage~1 develops and tests the method on public simulated records; Stage~2 supplies practitioner ratings; the two are compared (H2) and combined in the action grid.}
+\label{fig:design}
+\end{figure*}
+
+\subsection{Stage 1 data and dataset preparation}
+The Stage~1 data are the ``Project management Risk Raw'' dataset \cite{adam2025}, released under the Community Data License Agreement -- Permissive 1.0. Its page states that the records were simulated with the help of AI for practising analysis and ML, and it does not explain how the label was assigned. The file has 4,000 projects and 51 columns: 48 project factors, an ID, a project type and the target Risk\_Level (Low, Medium, High, Critical). Preparation steps were:
+\begin{enumerate}
+\item \textit{Selection.} All 1,381 IT projects were kept; every one uses Agile (528), Scrum (539) or Kanban (314), so the IT subset is the agile IT sample. The 2,619 non-IT projects were held back for a transfer check (Section~V-F).
+\item \textit{Integrity.} No duplicate rows; project IDs unique; no out-of-range values.
+\item \textit{Missing values.} Only Change\_Control\_Maturity (228, 16.5\%) and Risk\_Management\_Maturity (225, 16.3\%) had gaps; ``Missing'' was kept as its own category so no project was dropped.
+\item \textit{Types.} 25 factors are numeric and 23 categorical. Numeric factors were standardised with means and standard deviations computed on the training rows only; categorical factors were one-hot encoded for logistic regression and integer-coded for the trees.
+\item \textit{Target.} Low 305 (22.1\%), Medium 525 (38.0\%), High 313 (22.7\%), Critical 238 (17.2\%). The order is used for rank correlations and the within-one-level measure; the classifiers treat the levels as categories.
+\end{enumerate}
+
+\subsection{Questionnaire / instrument (Stage 2)}
+No new questionnaire was developed; every part of the instrument is adopted from published, peer-reviewed sources so that it does not require separate expert validation:
+\begin{enumerate}
+\item \textit{Risk items (Part C).} The 53 software project risk factors of Wallace and Keil \cite{wallace2004cacm}, used verbatim and numbered 1--53 in the order of their published table (items 1--8 customer mandate, 9--18 scope and requirements, 19--46 execution, 47--53 environment). The same item pool was used by Wallace, Keil and Rai \cite{wallace2004ds} to develop and validate their software project risk instrument.
+\item \textit{Rating dimensions.} Each item is rated twice, on the two dimensions defined by Keil et al. \cite{keil1998}: \textit{perceived importance} (a combination of how likely the risk is and how serious it would be) and \textit{perceived level of control} (the degree to which the team's actions could prevent the risk from occurring). Both use the 7-point scale of Wallace and Keil (1 = very low, 7 = very high) with a ``don't know'' option.
+\item \textit{Background and context (Part B).} Role, years of experience, organisation size, application domain, agile methods used, whether risk management is practised, and whether agile methods are considered sufficient for risk management---adopted from the published questionnaire of Garcia et al. \cite{garcia2024}, which also allows direct comparison with their 273 Brazilian respondents.
+\end{enumerate}
+The only adaptations are contextual and do not change item wording: respondents are told to answer with reference to the agile IT projects they worked on in the last two years and to read ``project manager'' as ``the agile team (including Scrum Master and product owner)''. Part A contains consent and two eligibility questions; one attention check (``select 4'') is added. Item order is randomised per respondent.
+
+\textit{Linking the instrument to the dataset.} Because the instrument items and the 48 dataset factors were written independently, a crosswalk was fixed before data collection (Table~\ref{tab:crosswalk}): 22 dataset factors have a clear counterpart among the items, and a factor's practitioner score is the mean rating of its mapped items. The remaining 26 factors (e.g., market volatility, funding source, project start month) have no counterpart and are excluded from H2.
+
+\begin{table}[!t]
+\caption{Pre-Specified Crosswalk From Dataset Factors to Instrument Items (Item Numbers From Wallace and Keil \cite{wallace2004cacm})}
+\label{tab:crosswalk}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{3.55cm}cp{3.3cm}}
+\toprule
+\textbf{Dataset factor} & \textbf{Items} & \textbf{Topic of the mapped items}\\
+\midrule
+Stakeholder\_Engagement\_Level & 1, 5, 6 & user participation, commitment, cooperation\\
+Executive\_Sponsorship & 7, 8 & top-management and organisational commitment\\
+Requirement\_Stability & 11, 14 & changing and unclear requirements\\
+Change\_Request\_Frequency & 12 & changing scope and objectives\\
+Team\_Experience\_Level & 19, 21 & training and experience of the team\\
+Team\_Turnover\_Rate & 23 & turnover in the team\\
+Technology\_Familiarity & 24, 35 & unfamiliar tools; technology new to the team\\
+Complexity\_Score & 29, 30 & technical and task complexity\\
+Stakeholder\_Count & 31 & many user units affected\\
+Project\_Budget\_USD & 32 & unusually large project\\
+Integration\_Complexity & 33 & many links to other systems\\
+Tech\_Environment\_Stability & 34 & immature technology\\
+Org\_Process\_Maturity & 36 & no effective PM methodology\\
+Schedule\_Pressure & 37 & poor schedule estimation\\
+Resource\_Availability & 40 & poor resource estimation\\
+Budget\_Utilization\_Rate & 43 & poor budget estimation\\
+Project\_Manager\_Experience & 44, 45 & ineffective or inexperienced manager\\
+Communication\_Frequency & 46 & ineffective communication\\
+Resource\_Contention\_Level & 47 & resources moved to other priorities\\
+Organizational\_Change\_Frequency & 48, 51 & management change; restructuring\\
+Vendor\_Reliability\_Score & 52 & dependence on outside suppliers\\
+External\_Dependencies\_Count & 53 & many external suppliers\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sampling strategy}
+\textit{Stage 1} uses the complete agile IT subset (census of the available records). \textit{Stage 2} uses purposive, non-probability sampling of agile IT practitioners with at least two years in agile teams who worked on an IT project in the last two years. For H2 the unit of analysis is the mapped factor ($n=22$ pairs), so power depends on the number of factors, not raters: by simulation (4,000 replications, Spearman, one-sided $\alpha=.05$) power is 51\% for $\rho=0.40$, 70\% for 0.50 and 86\% for 0.60. H2 can therefore reliably detect only a strong agreement, so the bootstrap interval of $\rho$ is reported alongside the test. The number of raters sets the precision of each factor's mean rating, so the target is 30--40 valid raters, with 20 as the minimum for reporting Stage~2 as a full analysis rather than a pilot.
+
+\subsection{Expert / respondent identification}
+Eligible roles are Scrum Master, product owner, project or delivery manager, developer and tester. Respondents are identified through (a) individual LinkedIn messages to practitioners found by role and agile-method keywords---the route by which Garcia et al. obtained 309 responses from 1,042 invitations (29.65\%) \cite{garcia2024}---(b) MS Project Management classmates working in IT, and (c) agile and professional community groups whose organisers grant permission. Eligibility is confirmed by the two screening questions at the start of the form. Invitations are logged (date and role only) so the response rate can be reported.
+
+\subsection{Data collection}
+Stage~1 data were downloaded once from Kaggle and frozen; the file is supplied with the manuscript. Stage~2 runs in a Google Form preceded by an information and consent page; participation is voluntary and anonymous, and no names, e-mail addresses or employer names are collected. Because the items are adopted unchanged, the pilot is limited to a comprehension check of the agile framing with three practitioners; pilot answers are excluded. One reminder is sent after seven days. Responses are screened out if they fail the attention check, leave more than 20\% of ratings blank, or give the same value to all 106 ratings. The hypotheses, screening rules and analysis plan were pre-registered on OSF before Stage~2 collection \fillin{OSF link}. Collection status is reported in Table~\ref{tab:stage2status}.
+
+\subsection{Computer-aided analysis}
+All Stage~1 analysis was implemented in Python using only the standard library (no third-party packages), so the full pipeline can be rerun on any machine with one command. Two scripts are supplied: \texttt{stage1\_feasibility\_analysis.py} (data preparation, associations, models, permutation importance, power simulation) and \texttt{stage1\_refinement\_analysis.py} (significance tests, refinement and robustness experiments). Both write their complete output to JSON files. All random steps use fixed seeds (11, 22, 33, 44, 55), so results are exactly reproducible.
+
+\subsection{Model and statistical analysis}
+\textit{Associations (RQ2).} Spearman's $\rho$ between each numeric factor and the ordered risk level; for categorical factors, the share of High or Critical projects per category and Cram\'er's $V$.
+
+\textit{Baseline.} Always predicts the most frequent training class (Medium).
+
+\textit{Multinomial logistic regression.} For each risk level $k$, a linear score $z_k=\mathbf{w}_k^\top\mathbf{x}+b_k$ is converted to a probability by the softmax $p_k=e^{z_k}/\sum_j e^{z_j}$. Weights minimise the cross-entropy loss plus an L2 penalty ($\lambda=10^{-3}$) by full-batch gradient descent (400 iterations, learning rate 0.5). The predicted level is the one with the highest probability.
+
+\textit{Random forest.} 100 CART trees, each grown on a bootstrap sample with Gini splits, maximum depth 10, minimum leaf size 3 and $\lfloor\sqrt{48}\rfloor=6$ candidate factors per split; prediction by majority vote.
+
+\textit{Factor importance.} Permutation importance on each test set: one factor (all of its one-hot columns together) is shuffled across test projects and the drop in macro F1 is recorded (three repeats, averaged); a large drop means the model relies on that factor. Importances are averaged over the five splits, and the rank range is reported.
+
+\textit{Stage 2 statistics.} Cronbach's $\alpha$ of the importance ratings within each published quadrant; Kendall's $W$ for agreement on importance; Fleiss' $\kappa$ and percentage agreement for control (1--3 low, 4 neutral, 5--7 high); item means with 95\% bootstrap intervals (2,000 resamples of raters); H2 by Spearman's $\rho$ between model importance and practitioner mean importance over the 22 mapped factors, with a permutation $p$-value and a bootstrap interval; and, for RQ5, Cohen's $\kappa$ between the quadrant each item falls into on the practitioner ratings (median splits of importance and control) and the quadrant published by Wallace and Keil.
+
+\subsection{Testing and validation}
+\begin{enumerate}
+\item \textit{Held-out testing.} Each of five stratified 70/30 splits gives 966 training and 415 test projects (71 Critical). All preprocessing statistics are learned from training rows only, and the test set is never resampled.
+\item \textit{Metrics.} Accuracy, per-class precision, recall and F1, macro F1 (the unweighted mean of the four F1 scores, so the minority levels count equally), the confusion matrix, and the within-one-level rate.
+\item \textit{Significance of H1.} An exact McNemar test compares correct and incorrect predictions of the model and the baseline on the same test projects, and a bootstrap (1,000 resamples of the test set) gives a 95\% interval for the macro-F1 difference.
+\item \textit{Stability.} Range over five splits; the set of factors in the top 12 in every split.
+\item \textit{Convergent validity.} The model ranking is compared with the random-forest ranking and with simple association strength.
+\item \textit{Robustness.} Performance by agile method, and transfer of the IT-trained model to the 2,619 non-IT projects.
+\item \textit{External validation.} H2 compares the model ranking with an independent source---practitioner ratings---so it is not affected by common-method bias.
+\end{enumerate}
+
+%======================================================================
+\section{Results}
+\subsection{Associations with risk level (RQ2)}
+The strongest numeric associations were Complexity\_Score ($\rho=0.31$), Estimated\_Timeline\_Months (0.27), External\_Dependencies\_Count and Team\_Turnover\_Rate (both 0.22) and Team\_Size (0.19); Previous\_Delivery\_Success\_Rate ($-0.12$) and Past\_Similar\_Projects ($-0.15$) were associated with lower risk. Among categorical factors, Tech\_Environment\_Stability ($V=0.35$), Org\_Process\_Maturity (0.32), Team\_Experience\_Level (0.29) and the two maturity factors (0.27, 0.26) were strongest. Change\_Request\_Frequency showed no association ($\rho=-0.05$, $p=0.09$).
+
+\subsection{Model performance and H1 (RQ3)}
+Table~\ref{tab:perf} summarises performance over the five splits. Logistic regression clearly outperformed both the baseline and the random forest on every metric.
+
+\begin{table}[!t]
+\caption{Test-Set Performance, Mean (Range) Over Five Splits}
+\label{tab:perf}
+\centering
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Macro F1} & \textbf{Within one}\\
+\midrule
+Baseline (Medium) & 0.381 & 0.138 & 0.829\\
+Logistic regression & \textbf{0.615} & \textbf{0.600} & \textbf{0.964}\\
+ & (0.588--0.636) & (0.580--0.613) & (0.959--0.971)\\
+Random forest & 0.505 & 0.429 & 0.906\\
+ & (0.465--0.528) & (0.376--0.466) & (0.892--0.923)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{H1 is supported.} Logistic regression beat the baseline in all five splits (lowest macro F1 0.580 vs.\ 0.138). In every split the exact McNemar test rejected equal accuracy (largest $p=1.7\times10^{-10}$), and the 95\% bootstrap interval for the macro-F1 gain excluded zero (smallest lower bound $+0.39$). Per-class results (Table~\ref{tab:perclass}) show that Low was easiest and High hardest (recall 0.39). Errors were mostly between neighbouring levels: in the confusion matrix of split~11 (Table~\ref{tab:cm}), 17 of 415 projects (4.1\%) were two or more levels away; the costliest misses were 7 Critical projects predicted as Medium or Low. The random forest collapsed towards Medium (recall 0.90 for Medium but 0.10 for High).
+
+\begin{table}[!t]
+\caption{Per-Class Results, Mean Over Five Splits}
+\label{tab:perclass}
+\centering
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Logistic regression}} & \multicolumn{3}{c}{\textbf{Random forest}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Level} & Prec. & Recall & F1 & Prec. & Recall & F1\\
+\midrule
+Low & 0.78 & 0.68 & 0.73 & 0.75 & 0.37 & 0.49\\
+Medium & 0.62 & 0.74 & 0.67 & 0.46 & 0.90 & 0.61\\
+High & 0.46 & 0.39 & 0.42 & 0.39 & 0.10 & 0.15\\
+Critical & 0.61 & 0.56 & 0.58 & 0.66 & 0.36 & 0.47\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Confusion Matrix, Logistic Regression, Split 11 (Rows: Actual)}
+\label{tab:cm}
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Actual $\backslash$ Predicted} & Low & Medium & High & Critical\\
+\midrule
+Low (92) & \cellcolor{green!20}63 & 27 & 2 & 0\\
+Medium (158) & 20 & \cellcolor{green!20}113 & 18 & 7\\
+High (94) & 1 & 39 & \cellcolor{green!20}39 & 15\\
+Critical (71) & 1 & 6 & 22 & \cellcolor{green!20}42\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model-based factor ranking}
+Fig.~\ref{fig:imp} shows the twelve most important factors for logistic regression. Tech\_Environment\_Stability (rank range 1--2) and Org\_Process\_Maturity (1--6) were consistently at the top. Only four factors---Tech\_Environment\_Stability, Org\_Process\_Maturity, Stakeholder\_Engagement\_Level and Team\_Turnover\_Rate---were in the top 12 in all five splits; others such as Complexity\_Score (2--29) and Technology\_Familiarity (3--34) moved widely. The logistic-regression ranking agreed strongly with simple association strength (Spearman $\rho=0.78$ across 48 factors) but only moderately with the random-forest ranking ($\rho=0.51$). Change\_Request\_Frequency ranked 45th of 48 (range 39--45), and Funding\_Source was last.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.58\columnwidth, height=7.2cm,
+  xmin=0, xmax=0.07,
+  xlabel={\scriptsize Mean drop in macro F1 when shuffled},
+  symbolic y coords={Project phase,Executive sponsorship,Technology familiarity,Resource contention,Estimated timeline,Team experience,Complexity score,Team turnover rate,Prev. delivery success,Stakeholder engagement,Org. process maturity,Tech. environment stability},
+  ytick=data, y tick label style={font=\scriptsize}, x tick label style={font=\scriptsize, /pgf/number format/fixed},
+  scaled x ticks=false, bar width=6pt, enlarge y limits=0.05,
+  nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=3},
+  axis x line*=bottom, axis y line*=left]
+\addplot[fill=blue!45, draw=blue!60!black] coordinates {
+ (0.0231,Project phase) (0.0249,Executive sponsorship) (0.0263,Technology familiarity)
+ (0.0267,Resource contention) (0.0267,Estimated timeline) (0.0273,Team experience)
+ (0.0300,Complexity score) (0.0309,Team turnover rate) (0.0322,Prev. delivery success)
+ (0.0376,Stakeholder engagement) (0.0503,Org. process maturity) (0.0633,Tech. environment stability)};
+\end{axis}
+\end{tikzpicture}
+\caption{Top 12 factors by permutation importance (logistic regression, mean over five splits).}
+\label{fig:imp}
+\end{figure}
+
+\subsection{Refinement experiments}
+Three refinements were tested on the same five splits (Table~\ref{tab:refine}). (a) \textit{Class weighting}: weighting each training project by the inverse frequency of its level, to counter the dominance of Medium. (b) \textit{Parsimony}: logistic regression on only the 12 factors most associated with risk, selected on the training rows of each split to avoid leakage. (c) The random forest was retained only as a sensitivity check because it was clearly weaker. Class weighting left macro F1 essentially unchanged (0.592 vs.\ 0.600; the bootstrap interval of the difference included zero in all five splits) but raised recall for High from 0.39 to 0.45 and for Critical from 0.56 to 0.65, at a cost of about two points of accuracy (0.593 vs.\ 0.615). The 12-factor model lost substantial performance (macro F1 0.484, High recall 0.26): the signal is spread over many factors, so pruning to a short list is not justified. Nine factors were selected by the training-data screen in every split, overlapping heavily with the model ranking (e.g., Tech\_Environment\_Stability, Org\_Process\_Maturity, Team\_Turnover\_Rate, Complexity\_Score).
+
+\begin{table}[!t]
+\caption{Refinement Experiments (Logistic Regression), Mean (Range) Over Five Splits}
+\label{tab:refine}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Variant} & \textbf{Macro F1} & \textbf{High rec.} & \textbf{Crit. rec.}\\
+\midrule
+Full (48 factors) & 0.600 (0.580--0.613) & 0.39 & 0.56\\
+Class-weighted & 0.592 (0.557--0.612) & \textbf{0.45} & \textbf{0.65}\\
+12 factors (screened) & 0.484 (0.467--0.511) & 0.26 & 0.48\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robustness}
+\textit{By agile method.} Performance was similar across Agile, Scrum and Kanban projects (macro F1 0.62, 0.59 and 0.59; Table~\ref{tab:method}), so the model does not depend on one method. \textit{Transfer.} Applied without retraining to the 2,619 non-IT projects (construction, manufacturing, R\&D, healthcare and marketing), the IT-trained model reached a macro F1 of 0.583 (0.571--0.594) and accuracy of 0.573, almost as high as on IT projects. Because real risk drivers differ between industries, this near-perfect transfer suggests that one labelling rule generated the risk level across the whole simulated file---further reason to treat Stage~1 as a test of method and to rely on Stage~2 for real-world conclusions.
+
+\begin{table}[!t]
+\caption{Logistic Regression by Agile Method (Test Sets), Mean Over Five Splits}
+\label{tab:method}
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{Mean test $n$} & \textbf{Accuracy} & \textbf{Macro F1} & \textbf{Within one}\\
+\midrule
+Agile & 157 & 0.642 & 0.616 & 0.956\\
+Scrum & 167 & 0.609 & 0.586 & 0.965\\
+Kanban & 91 & 0.583 & 0.593 & 0.974\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Stage 2: practitioner ratings (RQ4, RQ5, H2)}
+\label{sec:stage2}
+Stage~2 data had not been collected at the time of writing, so no practitioner results are reported in this draft. Table~\ref{tab:stage2status} sets out, for each Stage~2 measure, the procedure and decision rule fixed in advance and its current status. The analysis script (\texttt{stage2\_practitioner\_analysis.py}) computes every measure in the table; it was tested on simulated responses only, and those test values are not reported.
+
+\begin{table}[!t]
+\caption{Stage 2 Analysis Plan and Status}
+\label{tab:stage2status}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.85cm}p{4.65cm}p{1.2cm}}
+\toprule
+\textbf{Step / measure} & \textbf{Procedure and decision rule} & \textbf{Status}\\
+\midrule
+Comprehension check & Three practitioners read the form; only the agile framing text may change, never the adopted items & Planned\\
+Recruitment & LinkedIn messages, MS PM cohort, agile groups; invitations logged by date and role; target 30--40 valid raters, minimum 20 & Pending\\
+Screening & Exclude failed attention check, $>$20\% blank, or one value for all 106 ratings & Planned\\
+Reliability & Cronbach's $\alpha$ of importance per published quadrant; $\alpha\geq.70$ acceptable & Planned\\
+Rater agreement & Kendall's $W$ (importance); Fleiss' $\kappa$ (control, grouped 1--3/4/5--7) & Planned\\
+H2 & Spearman $\rho$ over the 22 mapped factors; supported if $\rho>0$ at one-sided $p<.05$; bootstrap 95\% CI and permutation $p$ reported & Planned\\
+RQ5 & Cohen's $\kappa$ between practitioner and published quadrants; items that move quadrant listed & Planned\\
+Crosswalk check & Second coder maps the 22 factors independently; Cohen's $\kappa$ reported & Planned\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The action grid follows the Keil et al. framework \cite{keil1998}, with each of the 53 items placed by its practitioner mean importance and mean control (median splits): \textit{act first} (high importance, high control; the scope-and-requirements quadrant), \textit{escalate} (high importance, low control; customer mandate), \textit{fix if cheap} (lower importance, high control; execution) and \textit{accept and watch} (lower importance, low control; environment). Keil et al. found that the risks practitioners rated most important were often those they could least control, and Wallace and Keil found that execution and scope/requirements risks were the ones linked to schedule and budget outcomes; both are tested again here with agile practitioners. The published mapping also sharpens the Stage~1 picture: it places two of the model's top factors---immature technology (Tech\_Environment\_Stability) and the lack of an effective project-management methodology (Org\_Process\_Maturity)---in the execution quadrant, i.e., as controllable, whereas the proposal's own grouping treated them as hard to change; the practitioner control ratings decide between the two. The practitioner grid, the items that change quadrant and the agreement statistics will be reported when collection closes.
+
+%======================================================================
+\section{Comparison with Baselines and Previous Studies}
+Table~\ref{tab:compare} positions the results against the baselines. Relative to Sweilem et al. \cite{sweilem2026}, this study replaces a single model without a reference point with two models judged against a majority-class baseline, and replaces correlation-weighted importance with model-based permutation importance whose stability is reported; the agreement of $\rho=0.78$ between the two shows that correlation is a reasonable first screen but that ranks still differ for individual factors. Relative to Akpomedaye et al. \cite{akpomedaye2025}, whose 89--100\% accuracies were obtained on non-agile or oversampled data, the present accuracy of 0.62 is lower but comes from untouched held-out agile IT records with a four-level target, where chance-level macro F1 is about 0.25 and the majority baseline reaches only 0.14. In line with Ferhati et al. \cite{ferhati2025}, who also compared several classifiers, the simpler linear model was competitive; here it was clearly better than the forest. Garcia et al. \cite{garcia2024} found that agile teams handle risk mainly in sprint planning and daily meetings and that prioritisation is unevenly implemented; Stage~2 extends that line by asking practitioners to rate factor-level importance and manageability, which their survey did not do.
+
+\begin{table*}[!t]
+\caption{Comparison With Baseline Studies}
+\label{tab:compare}
+\centering
+\footnotesize
+\begin{tabular}{p{2.2cm}p{3.0cm}p{2.2cm}p{2.6cm}p{2.0cm}p{3.2cm}}
+\toprule
+\textbf{Study} & \textbf{Data} & \textbf{Target} & \textbf{Models / baseline} & \textbf{Headline result} & \textbf{Practitioner check / manageability}\\
+\midrule
+Sweilem et al. \cite{sweilem2026} & Kaggle, 4,517 projects, 5 inputs & Schedule overrun (\%) & Gradient boosting; no baseline & $R^2=0.835$ & No / No\\
+Akpomedaye et al. \cite{akpomedaye2025} & 106 constructed; 10,190 credit-risk & Risk level / default & XGBoost + SMOTE; no baseline & 100\%, 89\% acc. & No / mitigation proposed\\
+Ferhati et al. \cite{ferhati2025} & 2,000 risk texts & Risk category & 5 models compared & Reported per model & No / No\\
+Garcia et al. \cite{garcia2024} & 273 practitioners & Risk practices & None (survey) & 57\% find agile insufficient & Practitioners are the data / No\\
+\textbf{This study} & 1,381 agile IT projects, 48 factors; practitioner ratings & Risk level (4) & LR, RF; majority baseline; 5 splits; McNemar & Macro F1 0.600 vs.\ 0.138 & Yes (H2) / Yes (rated)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+%======================================================================
+\section{Discussion of Findings}
+\textit{Prediction is feasible but the label is ordinal.} A regularised linear model separated the four levels well above the baseline, and almost all errors were one level away. For a project manager this means the model is more useful as an early ``higher or lower than expected'' signal than as an exact label; High, the level where intervention is most valuable, is also the hardest to identify.
+
+\textit{Simple beat complex.} The random forest's collapse towards Medium suggests that the label in these records depends on many small additive contributions that a linear score captures well. This is consistent with data generated by a largely additive rule, and it is a property of the dataset rather than a general verdict on random forests.
+
+\textit{Organisational context dominated.} The most important factors describe the environment the team works in---technical-environment stability, process maturity, stakeholder engagement, sponsorship and resource contention---more than the work itself. Under the proposal's own a-priori grouping most of these are hard for the team to change within a release, which would push most top risks into ``escalate''; the published Keil--Wallace mapping disagrees for some of them (Section~V-F). This is exactly why manageability has to be measured rather than assumed, and why the practitioner ratings determine the final grid.
+
+\textit{A warning about simulated data.} The frequency of change requests---``changing scope/objectives'' was one of the 11 risk factors that all three Delphi panels of Keil et al. \cite{keil1998} independently selected as important---carried no signal in these records (45th of 48, $\rho=-0.05$). Either the generator did not link change requests to risk, or the label does not capture schedule and scope risk in the way practitioners think about it. H2 tests this directly: if practitioner ratings disagree with the model ranking, the public dataset reflects its generator rather than practice---itself a useful, cautionary finding for the many studies that train on such data.
+
+\textit{Only the top of the ranking is stable.} Because just four factors stay in the top 12 across splits, any action list derived from one split would be fragile. Reporting rank ranges and averaging across splits is therefore part of the method, not a cosmetic addition.
+
+%======================================================================
+\section{Limitations}
+\begin{itemize}
+\item \textit{Simulated data.} Stage~1 records were generated with AI and the labelling rule is undocumented; Stage~1 results describe the generator, not real projects. Real-world conclusions rest on Stage~2.
+\item \textit{Label validity.} Risk\_Level is an assigned label, not a measured project failure.
+\item \textit{Instrument age and fit.} The adopted risk items were written for software projects in general in the early 2000s and use plan-driven wording (e.g., ``system requirements''); the contextual instructions mitigate but do not remove this. The crosswalk covers 22 of 48 dataset factors and rests on the author's judgement, so H2 has limited power; a second coder's independent mapping is planned (Table~\ref{tab:stage2status}).
+\item \textit{Perceptions.} Stage~2 ratings are practitioner judgements, not observed outcomes, from a non-probability sample likely concentrated in one country.
+\item \textit{Importance is model-dependent.} Permutation importance spreads credit across correlated factors, and the two models agreed only moderately ($\rho=0.51$); the logistic-regression ranking was pre-specified for H2 to avoid choosing after the fact.
+\item \textit{Limited tuning.} Hyperparameters were fixed rather than searched, to keep the pipeline dependency-free and avoid overfitting the test splits; tuned ensembles might perform better.
+\item \textit{Association, not cause.} Changing a highly ranked factor is not shown to lower risk.
+\item \textit{Literature access.} Scopus and Web of Science were unavailable, so the novelty claim is limited to the screening performed.
+\end{itemize}
+
+%======================================================================
+\section{Refinement and Improvement of the Proposed Approach}
+Based on the results, the approach was refined as follows. (1) \textit{Model fixed in advance}: logistic regression is the primary model for H2 and the random forest a sensitivity check. (2) \textit{Stability-aware ranking}: the final ranking averages five splits, reports rank ranges, and marks factors whose range crosses the top-12 cut-off as ``uncertain'' in the grid. (3) \textit{Ordinal reporting}: within-one-level accuracy and High/Critical recall are reported alongside macro F1, because an early warning that misses High projects is of little use. (4) \textit{Class weighting adopted for the early-warning use case}: because missing a High or Critical project is costlier than a false alarm, the class-weighted model is recommended when the model is used to flag projects, while the unweighted model remains the pre-registered source of the ranking for H2; reducing the model to a short factor list was rejected because it lost substantial accuracy. (5) \textit{Instrument}: the self-developed questionnaire of the proposal was replaced by published instruments---the Wallace--Keil risk items, the Keil et al. importance and control dimensions, and the Garcia et al. background questions---linked to the dataset through a pre-specified crosswalk, so that no new items need expert validation. Future work should replace the multinomial model with an ordinal (cumulative-logit) model, retest the pipeline on real issue-tracker data such as the public Jira dataset \cite{montgomery2022}, and validate the action grid prospectively with teams.
+
+%======================================================================
+\section{Evidence of Research Contribution}
+\begin{enumerate}
+\item \textit{Executed, reproducible analysis}: a complete dependency-free pipeline, its data file and its full JSON outputs, with H1 supported by significance tests on held-out data in every split.
+\item \textit{Methodological}: a two-step procedure that adds a measured ``can the team change this?'' dimension to a model-based ranking, and a stability-aware way of reporting that ranking.
+\item \textit{Empirical}: evidence that, in widely available simulated agile IT data, organisational-context factors dominate risk-level prediction while change-request frequency carries no signal---a result that practitioners can confirm or refute through H2.
+\item \textit{Practical}: a survey assembled entirely from validated, published instruments and an importance--control action grid that turn a model ranking into a list of what to act on first, escalate, fix if cheap, or accept and watch.
+\item \textit{Critical}: an appraisal of four baseline studies that identifies undocumented data origin, missing baselines and possible evaluation on oversampled data, all of which this design avoids.
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion}
+A simple, regularised logistic regression predicted the four-level risk of agile IT project records far better than a majority baseline, with errors concentrated on neighbouring levels, while a random forest underperformed. The model's ranking is stable only at the top and is dominated by organisational-context factors that teams usually cannot change within a release. Because the records are simulated, these findings establish the method rather than facts about real projects; the practitioner ratings of Stage~2 provide the real-world test, both of whether the model ranking matches practice (H2) and of which important risks teams can actually act on first.
+
+\section*{Data and Code Availability}
+The dataset \cite{adam2025}, both analysis scripts and their JSON outputs are supplied as supplementary material and will be deposited on OSF with the anonymised Stage~2 ratings. Run \texttt{python3 stage1\_feasibility\_analysis.py <csv>} and \texttt{python3 stage1\_refinement\_analysis.py <csv>}.
+
+\appendix[Stage 2 Instrument (Adopted)]
+\textit{Part A} (consent and eligibility): information page and consent; ``In the last two years, have you worked on an IT project that used Agile, Scrum or Kanban?''; ``Do you have at least two years of experience in agile teams?''. \textit{Part B} (background, adopted from Garcia et al. \cite{garcia2024}, Questions 2--10): role; years in software development; organisation size; application domain; agile methods used; ceremonies in which risks are managed; whether risk management is used, even informally; whether agile methods are sufficient for risk management; risk management processes carried out. \textit{Part C} (risk ratings): the 53 items of Wallace and Keil \cite{wallace2004cacm}, verbatim and in random order, each rated for perceived importance and perceived level of control on the 1--7 scale with ``don't know'' \cite{keil1998}; one attention check. \textit{Part D}: optional comment on risks missing from the list. The item wording is reproduced from the published sources in the survey form and is not repeated here.
+
+%======================================================================
+\begin{thebibliography}{99}
+\bibitem{acebes2024} F. Acebes, J. M. Gonz\'alez-Varona, A. L\'opez-Paredes, and J. Pajares, ``Beyond probability-impact matrices in project risk management: A quantitative methodology for risk prioritisation,'' \textit{Humanit. Soc. Sci. Commun.}, vol. 11, Art. no. 670, 2024, doi: 10.1057/s41599-024-03180-5.
+\bibitem{willumsen2024} P. L. Willumsen, J. Oehmen, and H. M. R. Selim, ``Project risk management in practice: The actuality of project risk management in organizations,'' \textit{Int. J. Manag. Proj. Bus.}, vol. 17, no. 4/5, pp. 593--617, 2024, doi: 10.1108/IJMPB-09-2023-0214.
+\bibitem{garcia2024} F. V. Garcia, J. C. R. Hauck, and A. Borgatto, ``How do agile organizations manage risks: An analysis of the state of practice in Brazil,'' in \textit{Proc. XXXVIII Simp\'osio Brasileiro de Engenharia de Software (SBES)}, 2024, pp. 80--91, doi: 10.5753/sbes.2024.3292.
+\bibitem{bauskar2024} S. R. Bauskar, C. R. Madhavaram, E. P. Galla, J. R. Sunkara, H. K. Gollangi, and S. K. Rajaram, ``Predictive analytics for project risk management using machine learning,'' \textit{J. Data Anal. Inf. Process.}, vol. 12, no. 4, pp. 566--580, 2024, doi: 10.4236/jdaip.2024.124030.
+\bibitem{sweilem2026} A. R. Sweilem, H. J. Abdoh, and A. J. Abdoh, ``AI-based schedule overrun prediction in technical projects using gradient boosting machine for decision support,'' \textit{Front. Comput. Sci. Artif. Intell.}, vol. 5, no. 8, pp. 1--16, 2026, doi: 10.32996/jcsts.2026.5.8.1.
+\bibitem{catana2026} A.-E. Catana and A. Florescu, ``Machine learning-based effort prediction and early risk detection in software development projects: A case study,'' \textit{Int. J. Adv. Comput. Sci. Appl.}, vol. 17, no. 2, 2026, doi: 10.14569/IJACSA.2026.0170245.
+\bibitem{akpomedaye2025} B. Akpomedaye, O. Oyewole, C. Izuchukwu, M. Ajuluchukwu, and L. Chen, ``Automated risk prioritization and mitigation system (ARPMS),'' in \textit{Proc. IEEE SoutheastCon}, 2025, pp. 1--6, doi: 10.1109/SoutheastCon56624.2025.10971559.
+\bibitem{almalki2025} S. S. Almalki, ``AI-driven decision support systems in agile software project management: Enhancing risk mitigation and resource allocation,'' \textit{Systems}, vol. 13, no. 3, Art. no. 208, 2025, doi: 10.3390/systems13030208.
+\bibitem{selvakumar2024} J. J. Selvakumar, G. Suganya, T. S. Arthi, and S. Pachiyappan, ``Does risk management components influence on project success? Evidence from IT sector,'' \textit{J. Proj. Manag.}, vol. 9, no. 3, pp. 269--276, 2024, doi: 10.5267/j.jpm.2024.4.001.
+\bibitem{bahaaudeen2025} A. Bahaaudeen, A. Nazneen, and R. Haque, ``Risk and sustainability in project management with special reference to the IT sector,'' \textit{Int. J. Innov. Res. Sci. Stud.}, vol. 8, no. 2, pp. 4219--4231, 2025, doi: 10.53894/ijirss.v8i2.6272.
+\bibitem{alvandar2025} R. G. Alvandar, P. Mishra, and S. Abhi, ``Transformer-enhanced deep characterization of sprints in agile software development,'' in \textit{Proc. ICSSSM}, Adv. Intell. Syst. Res., 2025, pp. 481--499, doi: 10.2991/978-94-6463-950-6\_32.
+\bibitem{ferhati2025} K. Ferhati, A. Burlea-Schiopoiu, and A.-G. Nascu, ``A text-based project risk classification system using multi-model AI: Comparing SVM, logistic regression, random forests, naive Bayes, and XGBoost,'' \textit{Systems}, vol. 13, no. 12, Art. no. 1078, 2025, doi: 10.3390/systems13121078.
+\bibitem{boamah2025} F. A. Boamah, X. Jin, S. Senaratne, and S. Perera, ``AI-driven risk identification model for infrastructure project: Utilising past project data,'' \textit{Expert Syst. Appl.}, vol. 283, Art. no. 127891, 2025, doi: 10.1016/j.eswa.2025.127891.
+\bibitem{perez2024a} Y. J. P\'erez Castillo, S. D. Orantes Jim\'enez, and P. O. Letelier Torres, ``Comprehensive analysis of the contributions of machine learning to efficiency in agile project management,'' \textit{POLIBITS}, vol. 66, no. 1, pp. 35--40, 2024.
+\bibitem{perez2024b} Y. J. P\'erez Castillo, S. D. Orantes Jim\'enez, and P. O. Letelier Torres, ``A systematic literature review on machine learning applications for agile project management,'' \textit{Ing. Investig. Tecnol.}, vol. 25, no. 3, pp. 1--11, 2024, doi: 10.22201/fi.25940732e.2024.25.3.017.
+\bibitem{siddiqui2025} M. A. Siddiqui and M. Wasif, ``The future of AI-integrated project management: A structured literature review based risk identification,'' \textit{Int. J. Eng. Manag. Sci.}, vol. 11, no. 1, pp. 42--67, 2025, doi: 10.21791/IJEMS.2025.22.
+\bibitem{planotscher2026} D. Plan\"otscher, X. Wang, M. Adil, P. Gregory, and S. Larimian, ``Human-AI collaboration in software development activities: Perspectives of agile practitioners,'' in \textit{XP 2026}, LNBIP, vol. 578, 2026, pp. 274--289, doi: 10.1007/978-3-032-22375-3\_17.
+\bibitem{pinzaru2025} F. P\^inzaru, A. Zbuchea, and M.-E. Stratone, ``AI in project management: Technical prerequisites, digital knowledge, and organizational maturity,'' \textit{Proc. Int. Conf. Bus. Excellence}, vol. 19, no. 1, pp. 4146--4160, 2025, doi: 10.2478/picbe-2025-0318.
+\bibitem{kaczorowska2026} A. Kaczorowska and J. S\l{}oniec, ``Areas, benefits and challenges of using artificial intelligence tools in project management,'' \textit{Eur. J. Innov. Manag.}, pp. 1--29, 2026, doi: 10.1108/ejim-02-2026-0138.
+\bibitem{neumann2026} M. Neumann \textit{et al.}, ``Between policy and practice: GenAI adoption in agile software development teams,'' in \textit{XP 2026}, LNBIP, vol. 578, 2026, pp. 290--308, doi: 10.1007/978-3-032-22375-3\_18.
+\bibitem{keil1998} M. Keil, P. E. Cule, K. Lyytinen, and R. C. Schmidt, ``A framework for identifying software project risks,'' \textit{Commun. ACM}, vol. 41, no. 11, pp. 76--83, 1998, doi: 10.1145/287831.287843.
+\bibitem{wallace2004cacm} L. Wallace and M. Keil, ``Software project risks and their effect on outcomes,'' \textit{Commun. ACM}, vol. 47, no. 4, pp. 68--73, 2004, doi: 10.1145/975817.975819.
+\bibitem{wallace2004ds} L. Wallace, M. Keil, and A. Rai, ``How software project risk affects project performance: An investigation of the dimensions of risk and an exploratory model,'' \textit{Decis. Sci.}, vol. 35, no. 2, pp. 289--321, 2004, doi: 10.1111/j.00117315.2004.02059.x.
+\bibitem{adam2025} T. Adam, ``Project management risk raw (Version 1),'' Kaggle, 2025. [Online]. Available: \url{https://www.kaggle.com/datasets/ka66ledata/project-management-risk-raw}
+\bibitem{montgomery2022} L. Montgomery, C. L\"uders, and W. Maalej, ``An alternative issue tracking dataset of public Jira repositories,'' in \textit{Proc. 19th Int. Conf. Mining Softw. Repositories}, 2022, pp. 73--77, doi: 10.1145/3524842.3528486.
+\end{thebibliography}
+
+\end{document}

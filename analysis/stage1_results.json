@@ -1,0 +1,1691 @@
+{
+ "n_all": 4000,
+ "n_cols": 51,
+ "n_factors": 48,
+ "duplicate_ids": 0,
+ "type_counts": {
+  "Construction": 797,
+  "Manufacturing": 418,
+  "IT": 1381,
+  "R&D": 588,
+  "Healthcare": 398,
+  "Marketing": 418
+ },
+ "n_it": 1381,
+ "it_methodology": {
+  "Scrum": 539,
+  "Kanban": 314,
+  "Agile": 528
+ },
+ "it_risk": {
+  "High": 313,
+  "Medium": 525,
+  "Critical": 238,
+  "Low": 305
+ },
+ "it_missing": {
+  "Change_Control_Maturity": 228,
+  "Risk_Management_Maturity": 225
+ },
+ "numeric_factors": [
+  "Team_Size",
+  "Project_Budget_USD",
+  "Estimated_Timeline_Months",
+  "Complexity_Score",
+  "Stakeholder_Count",
+  "Past_Similar_Projects",
+  "External_Dependencies_Count",
+  "Change_Request_Frequency",
+  "Team_Turnover_Rate",
+  "Vendor_Reliability_Score",
+  "Historical_Risk_Incidents",
+  "Communication_Frequency",
+  "Geographical_Distribution",
+  "Schedule_Pressure",
+  "Budget_Utilization_Rate",
+  "Market_Volatility",
+  "Integration_Complexity",
+  "Resource_Availability",
+  "Organizational_Change_Frequency",
+  "Cross_Functional_Dependencies",
+  "Previous_Delivery_Success_Rate",
+  "Technical_Debt_Level",
+  "Project_Start_Month",
+  "Current_Phase_Duration_Months",
+  "Seasonal_Risk_Factor"
+ ],
+ "categorical_factors": [
+  "Methodology_Used",
+  "Team_Experience_Level",
+  "Project_Phase",
+  "Requirement_Stability",
+  "Regulatory_Compliance_Level",
+  "Technology_Familiarity",
+  "Stakeholder_Engagement_Level",
+  "Executive_Sponsorship",
+  "Funding_Source",
+  "Priority_Level",
+  "Project_Manager_Experience",
+  "Org_Process_Maturity",
+  "Data_Security_Requirements",
+  "Key_Stakeholder_Availability",
+  "Tech_Environment_Stability",
+  "Contract_Type",
+  "Resource_Contention_Level",
+  "Industry_Volatility",
+  "Client_Experience_Level",
+  "Change_Control_Maturity",
+  "Risk_Management_Maturity",
+  "Team_Colocation",
+  "Documentation_Quality"
+ ],
+ "assoc": {
+  "Team_Size": {
+   "type": "numeric",
+   "spearman": 0.188,
+   "p": 1.207720849433951e-12
+  },
+  "Project_Budget_USD": {
+   "type": "numeric",
+   "spearman": 0.142,
+   "p": 9.310906769646274e-08
+  },
+  "Estimated_Timeline_Months": {
+   "type": "numeric",
+   "spearman": 0.266,
+   "p": 1.024578346539675e-24
+  },
+  "Complexity_Score": {
+   "type": "numeric",
+   "spearman": 0.313,
+   "p": 1.9634311353088882e-34
+  },
+  "Stakeholder_Count": {
+   "type": "numeric",
+   "spearman": 0.126,
+   "p": 2.392636311225059e-06
+  },
+  "Past_Similar_Projects": {
+   "type": "numeric",
+   "spearman": -0.146,
+   "p": 4.281711000274187e-08
+  },
+  "External_Dependencies_Count": {
+   "type": "numeric",
+   "spearman": 0.217,
+   "p": 1.6332732325141764e-16
+  },
+  "Change_Request_Frequency": {
+   "type": "numeric",
+   "spearman": -0.046,
+   "p": 0.08836081562156828
+  },
+  "Team_Turnover_Rate": {
+   "type": "numeric",
+   "spearman": 0.217,
+   "p": 1.5693696996734798e-16
+  },
+  "Vendor_Reliability_Score": {
+   "type": "numeric",
+   "spearman": -0.026,
+   "p": 0.3391896529519217
+  },
+  "Historical_Risk_Incidents": {
+   "type": "numeric",
+   "spearman": -0.013,
+   "p": 0.6171124676661824
+  },
+  "Communication_Frequency": {
+   "type": "numeric",
+   "spearman": -0.043,
+   "p": 0.1137977966751141
+  },
+  "Geographical_Distribution": {
+   "type": "numeric",
+   "spearman": 0.051,
+   "p": 0.05692009976517121
+  },
+  "Schedule_Pressure": {
+   "type": "numeric",
+   "spearman": 0.072,
+   "p": 0.0071390195023131936
+  },
+  "Budget_Utilization_Rate": {
+   "type": "numeric",
+   "spearman": 0.091,
+   "p": 0.0007184455952072491
+  },
+  "Market_Volatility": {
+   "type": "numeric",
+   "spearman": 0.118,
+   "p": 9.77683919974311e-06
+  },
+  "Integration_Complexity": {
+   "type": "numeric",
+   "spearman": 0.092,
+   "p": 0.0005859604681855173
+  },
+  "Resource_Availability": {
+   "type": "numeric",
+   "spearman": -0.126,
+   "p": 2.1842099051562077e-06
+  },
+  "Organizational_Change_Frequency": {
+   "type": "numeric",
+   "spearman": -0.005,
+   "p": 0.8463012769138338
+  },
+  "Cross_Functional_Dependencies": {
+   "type": "numeric",
+   "spearman": 0.057,
+   "p": 0.0335181009980725
+  },
+  "Previous_Delivery_Success_Rate": {
+   "type": "numeric",
+   "spearman": -0.119,
+   "p": 8.295145464747741e-06
+  },
+  "Technical_Debt_Level": {
+   "type": "numeric",
+   "spearman": 0.086,
+   "p": 0.0012929717933249645
+  },
+  "Project_Start_Month": {
+   "type": "numeric",
+   "spearman": 0.028,
+   "p": 0.3066416923163838
+  },
+  "Current_Phase_Duration_Months": {
+   "type": "numeric",
+   "spearman": 0.149,
+   "p": 2.2421225002363323e-08
+  },
+  "Seasonal_Risk_Factor": {
+   "type": "numeric",
+   "spearman": 0.025,
+   "p": 0.36127487217676624
+  },
+  "Methodology_Used": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Scrum": 0.408,
+    "Kanban": 0.398,
+    "Agile": 0.39
+   },
+   "cramers_v": 0.016
+  },
+  "Team_Experience_Level": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Mixed": 0.465,
+    "Expert": 0.113,
+    "Junior": 0.629,
+    "Senior": 0.324
+   },
+   "cramers_v": 0.287
+  },
+  "Project_Phase": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Initiation": 0.455,
+    "Execution": 0.487,
+    "Monitoring": 0.418,
+    "Planning": 0.351,
+    "Closure": 0.292
+   },
+   "cramers_v": 0.145
+  },
+  "Requirement_Stability": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Moderate": 0.387,
+    "Stable": 0.338,
+    "Volatile": 0.516
+   },
+   "cramers_v": 0.127
+  },
+  "Regulatory_Compliance_Level": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Low": 0.445,
+    "Medium": 0.374,
+    "High": 0.338,
+    "Critical": 0.444
+   },
+   "cramers_v": 0.093
+  },
+  "Technology_Familiarity": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Familiar": 0.405,
+    "Expert": 0.273,
+    "New": 0.585
+   },
+   "cramers_v": 0.226
+  },
+  "Stakeholder_Engagement_Level": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Medium": 0.425,
+    "Poor": 0.449,
+    "High": 0.337,
+    "Low": 0.519,
+    "Excellent": 0.246
+   },
+   "cramers_v": 0.192
+  },
+  "Executive_Sponsorship": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Moderate": 0.403,
+    "Weak": 0.511,
+    "Strong": 0.32
+   },
+   "cramers_v": 0.134
+  },
+  "Funding_Source": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Mixed": 0.39,
+    "Internal": 0.403,
+    "External": 0.403,
+    "Government": 0.391
+   },
+   "cramers_v": 0.012
+  },
+  "Priority_Level": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Critical": 0.381,
+    "Medium": 0.392,
+    "Low": 0.411,
+    "High": 0.414
+   },
+   "cramers_v": 0.029
+  },
+  "Project_Manager_Experience": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Certified PM": 0.188,
+    "Mid-level PM": 0.42,
+    "Senior PM": 0.401,
+    "Junior PM": 0.479
+   },
+   "cramers_v": 0.167
+  },
+  "Org_Process_Maturity": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Managed": 0.383,
+    "Defined": 0.494,
+    "Ad-hoc": 0.736,
+    "Optimizing": 0.185
+   },
+   "cramers_v": 0.324
+  },
+  "Data_Security_Requirements": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Strict": 0.478,
+    "High": 0.352,
+    "Medium": 0.374,
+    "Low": 0.373
+   },
+   "cramers_v": 0.115
+  },
+  "Key_Stakeholder_Availability": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Good": 0.374,
+    "Limited": 0.416,
+    "Excellent": 0.229,
+    "Poor": 0.53,
+    "Moderate": 0.427
+   },
+   "cramers_v": 0.173
+  },
+  "Tech_Environment_Stability": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Mixed": 0.423,
+    "Legacy/Unstable": 0.686,
+    "Modern/Stable": 0.23
+   },
+   "cramers_v": 0.345
+  },
+  "Contract_Type": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Hybrid": 0.376,
+    "Time & Materials": 0.398,
+    "Cost-Plus": 0.395,
+    "Fixed-Price": 0.413
+   },
+   "cramers_v": 0.025
+  },
+  "Resource_Contention_Level": {
+   "type": "categorical",
+   "share_high_critical": {
+    "High": 0.529,
+    "Low": 0.308,
+    "Medium": 0.429
+   },
+   "cramers_v": 0.183
+  },
+  "Industry_Volatility": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Extreme": 0.604,
+    "Stable": 0.258,
+    "Moderate": 0.39,
+    "High": 0.44
+   },
+   "cramers_v": 0.194
+  },
+  "Client_Experience_Level": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Strategic": 0.34,
+    "Regular": 0.372,
+    "First-time": 0.502,
+    "Occasional": 0.397
+   },
+   "cramers_v": 0.114
+  },
+  "Change_Control_Maturity": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Formal": 0.403,
+    "Basic": 0.41,
+    "None": 0.601,
+    "Advanced": 0.164
+   },
+   "cramers_v": 0.256
+  },
+  "Risk_Management_Maturity": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Basic": 0.474,
+    "Advanced": 0.163,
+    "Formal": 0.363,
+    "None": 0.582
+   },
+   "cramers_v": 0.265
+  },
+  "Team_Colocation": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Hybrid": 0.391,
+    "Fully Remote": 0.43,
+    "Fully Colocated": 0.412,
+    "Partially Colocated": 0.37
+   },
+   "cramers_v": 0.046
+  },
+  "Documentation_Quality": {
+   "type": "categorical",
+   "share_high_critical": {
+    "Basic": 0.408,
+    "Good": 0.375,
+    "Excellent": 0.337,
+    "Poor": 0.484
+   },
+   "cramers_v": 0.089
+  }
+ },
+ "runs": [
+  {
+   "seed": 11,
+   "n_train": 966,
+   "n_test": 415,
+   "test_critical": 71,
+   "baseline": {
+    "accuracy": 0.38072289156626504,
+    "macro_f1": 0.13787085514834205,
+    "within_one": 0.8289156626506025,
+    "f1_by_class": [
+     0,
+     0.5514834205933682,
+     0,
+     0
+    ],
+    "confusion": [
+     [
+      0,
+      92,
+      0,
+      0
+     ],
+     [
+      0,
+      158,
+      0,
+      0
+     ],
+     [
+      0,
+      94,
+      0,
+      0
+     ],
+     [
+      0,
+      71,
+      0,
+      0
+     ]
+    ]
+   },
+   "logreg": {
+    "accuracy": 0.619277108433735,
+    "macro_f1": 0.6096732607490131,
+    "within_one": 0.9590361445783132,
+    "f1_by_class": [
+     0.7118644067796609,
+     0.6588921282798834,
+     0.4457142857142857,
+     0.6222222222222222
+    ],
+    "confusion": [
+     [
+      63,
+      27,
+      2,
+      0
+     ],
+     [
+      20,
+      113,
+      18,
+      7
+     ],
+     [
+      1,
+      39,
+      39,
+      15
+     ],
+     [
+      1,
+      6,
+      22,
+      42
+     ]
+    ]
+   },
+   "rf": {
+    "accuracy": 0.5060240963855421,
+    "macro_f1": 0.4376679383007637,
+    "within_one": 0.9060240963855422,
+    "f1_by_class": [
+     0.5205479452054794,
+     0.5943600867678959,
+     0.14035087719298245,
+     0.4954128440366972
+    ],
+    "confusion": [
+     [
+      38,
+      53,
+      1,
+      0
+     ],
+     [
+      16,
+      137,
+      2,
+      3
+     ],
+     [
+      0,
+      78,
+      8,
+      8
+     ],
+     [
+      0,
+      35,
+      9,
+      27
+     ]
+    ]
+   },
+   "perm_lr": {
+    "Budget_Utilization_Rate": 0.017391064495225133,
+    "Change_Control_Maturity": 0.014461922869917987,
+    "Change_Request_Frequency": 0.001815066102866451,
+    "Client_Experience_Level": 0.007965059564373322,
+    "Communication_Frequency": -0.0010338801745691424,
+    "Complexity_Score": 0.027932831392408247,
+    "Contract_Type": 0.009045392673291741,
+    "Cross_Functional_Dependencies": -0.00034145221700795,
+    "Current_Phase_Duration_Months": 0.005172218471597471,
+    "Data_Security_Requirements": 0.029048367266676478,
+    "Documentation_Quality": 0.03765853371042619,
+    "Estimated_Timeline_Months": 0.04364572709319051,
+    "Executive_Sponsorship": 0.01909200973790311,
+    "External_Dependencies_Count": 0.004615605805136869,
+    "Funding_Source": 0.0038498850372223523,
+    "Geographical_Distribution": 0.006126464760713583,
+    "Historical_Risk_Incidents": 0.007970804117571487,
+    "Industry_Volatility": 0.008109913559381954,
+    "Integration_Complexity": 0.017071343590690513,
+    "Key_Stakeholder_Availability": 0.03466624122622904,
+    "Market_Volatility": 0.0069028545378036306,
+    "Methodology_Used": 0.006099234332820558,
+    "Org_Process_Maturity": 0.046326439408591415,
+    "Organizational_Change_Frequency": 0.004399631468800662,
+    "Past_Similar_Projects": 0.0034403607764201816,
+    "Previous_Delivery_Success_Rate": 0.035137689230191414,
+    "Priority_Level": 0.01260999790925954,
+    "Project_Budget_USD": -0.001738671911645821,
+    "Project_Manager_Experience": 0.015150514554911601,
+    "Project_Phase": 0.019164984396771723,
+    "Project_Start_Month": 0.00010544510385990247,
+    "Regulatory_Compliance_Level": 0.014286990201150873,
+    "Requirement_Stability": 0.0334742437407353,
+    "Resource_Availability": 0.03089617376769031,
+    "Resource_Contention_Level": 0.01679238355734917,
+    "Risk_Management_Maturity": 0.014263398175327513,
+    "Schedule_Pressure": 0.013422245000500155,
+    "Seasonal_Risk_Factor": -0.002772352559294311,
+    "Stakeholder_Count": 0.014171518026093658,
+    "Stakeholder_Engagement_Level": 0.04999317277449681,
+    "Team_Colocation": 0.018263424331189288,
+    "Team_Experience_Level": 0.052388750383048875,
+    "Team_Size": 0.026681307002803467,
+    "Team_Turnover_Rate": 0.03484970919705629,
+    "Tech_Environment_Stability": 0.07377411716202253,
+    "Technical_Debt_Level": 0.012435637541181821,
+    "Technology_Familiarity": 0.027023915745765754,
+    "Vendor_Reliability_Score": 0.0008681002485390055
+   },
+   "perm_rf": {
+    "Budget_Utilization_Rate": 0.008962182197815713,
+    "Change_Control_Maturity": -0.001920873716812303,
+    "Change_Request_Frequency": -0.0011700903433485288,
+    "Client_Experience_Level": -0.0036021018290420628,
+    "Communication_Frequency": 0.021924735135196643,
+    "Complexity_Score": 0.09170640146101526,
+    "Contract_Type": -0.00658546478519086,
+    "Cross_Functional_Dependencies": 0.00955002093892482,
+    "Current_Phase_Duration_Months": 0.0031061374381251006,
+    "Data_Security_Requirements": 0.03228645519906705,
+    "Documentation_Quality": -0.004873398807157943,
+    "Estimated_Timeline_Months": 0.03356726099649917,
+    "Executive_Sponsorship": 0.010651334286075398,
+    "External_Dependencies_Count": 0.0011674852324792817,
+    "Funding_Source": 0.0027922375879825267,
+    "Geographical_Distribution": 0.004373296383874625,
+    "Historical_Risk_Incidents": 0.0016182586415327733,
+    "Industry_Volatility": -0.0008227637976207883,
+    "Integration_Complexity": -0.010391334013321615,
+    "Key_Stakeholder_Availability": -0.0010329345674027768,
+    "Market_Volatility": -0.0036770046078961247,
+    "Methodology_Used": 0.007701167201358383,
+    "Org_Process_Maturity": 0.015012717645445076,
+    "Organizational_Change_Frequency": -0.0002590722842151412,
+    "Past_Similar_Projects": 0.005815187127702699,
+    "Previous_Delivery_Success_Rate": -0.0018770037655148435,
+    "Priority_Level": -0.0006896461447312152,
+    "Project_Budget_USD": 0.00734932922654552,
+    "Project_Manager_Experience": 0.02164442105800098,
+    "Project_Phase": -0.006078859565736117,
+    "Project_Start_Month": -0.0005163885941869192,
+    "Regulatory_Compliance_Level": 0.0012733062253597605,
+    "Requirement_Stability": 0.0069108701191312365,
+    "Resource_Availability": 0.011924371916987475,
+    "Resource_Contention_Level": 0.004811577270867469,
+    "Risk_Management_Maturity": 0.01085965930747749,
+    "Schedule_Pressure": -0.00966715457160853,
+    "Seasonal_Risk_Factor": 0.004353743218998063,
+    "Stakeholder_Count": -0.012059163068458667,
+    "Stakeholder_Engagement_Level": 0.004497000326196636,
+    "Team_Colocation": 0.0023117708455959915,
+    "Team_Experience_Level": 0.04944038708958631,
+    "Team_Size": 0.029596668848327606,
+    "Team_Turnover_Rate": 0.010091478999790052,
+    "Tech_Environment_Stability": 0.06721698302403266,
+    "Technical_Debt_Level": 0.0012445054030182183,
+    "Technology_Familiarity": 0.005702161972503413,
+    "Vendor_Reliability_Score": 0.01148465198310585
+   }
+  },
+  {
+   "seed": 22,
+   "n_train": 966,
+   "n_test": 415,
+   "test_critical": 71,
+   "baseline": {
+    "accuracy": 0.38072289156626504,
+    "macro_f1": 0.13787085514834205,
+    "within_one": 0.8289156626506025,
+    "f1_by_class": [
+     0,
+     0.5514834205933682,
+     0,
+     0
+    ],
+    "confusion": [
+     [
+      0,
+      92,
+      0,
+      0
+     ],
+     [
+      0,
+      158,
+      0,
+      0
+     ],
+     [
+      0,
+      94,
+      0,
+      0
+     ],
+     [
+      0,
+      71,
+      0,
+      0
+     ]
+    ]
+   },
+   "logreg": {
+    "accuracy": 0.6240963855421687,
+    "macro_f1": 0.6050855598430452,
+    "within_one": 0.9662650602409638,
+    "f1_by_class": [
+     0.7344632768361581,
+     0.685878962536023,
+     0.41176470588235287,
+     0.5882352941176471
+    ],
+    "confusion": [
+     [
+      65,
+      25,
+      1,
+      1
+     ],
+     [
+      19,
+      119,
+      17,
+      3
+     ],
+     [
+      1,
+      37,
+      35,
+      21
+     ],
+     [
+      0,
+      8,
+      23,
+      40
+     ]
+    ]
+   },
+   "rf": {
+    "accuracy": 0.5253012048192771,
+    "macro_f1": 0.4663587027223391,
+    "within_one": 0.9036144578313253,
+    "f1_by_class": [
+     0.5034965034965035,
+     0.6109890109890109,
+     0.2644628099173554,
+     0.48648648648648646
+    ],
+    "confusion": [
+     [
+      36,
+      55,
+      0,
+      1
+     ],
+     [
+      14,
+      139,
+      3,
+      2
+     ],
+     [
+      1,
+      67,
+      16,
+      10
+     ],
+     [
+      0,
+      36,
+      8,
+      27
+     ]
+    ]
+   },
+   "perm_lr": {
+    "Budget_Utilization_Rate": 0.00045616770515988225,
+    "Change_Control_Maturity": 0.015058681785680483,
+    "Change_Request_Frequency": -0.002934147706464755,
+    "Client_Experience_Level": 0.005771189145638345,
+    "Communication_Frequency": -0.0010997226033158114,
+    "Complexity_Score": 0.00472718137490824,
+    "Contract_Type": -0.006007549816926157,
+    "Cross_Functional_Dependencies": 0.0012285200815905784,
+    "Current_Phase_Duration_Months": 0.003288216994012716,
+    "Data_Security_Requirements": 0.03864062072501743,
+    "Documentation_Quality": 0.0051251182772545185,
+    "Estimated_Timeline_Months": 0.015315527666029357,
+    "Executive_Sponsorship": 0.029692313937491648,
+    "External_Dependencies_Count": 0.005323884648148554,
+    "Funding_Source": -0.007236275954611182,
+    "Geographical_Distribution": 0.004599532910098958,
+    "Historical_Risk_Incidents": -0.0026654807439398334,
+    "Industry_Volatility": -0.004826105320421381,
+    "Integration_Complexity": 0.013186522280698462,
+    "Key_Stakeholder_Availability": 0.009196205225804222,
+    "Market_Volatility": 0.017046630098317046,
+    "Methodology_Used": 0.007161945601684853,
+    "Org_Process_Maturity": 0.06670073061322794,
+    "Organizational_Change_Frequency": 0.0058647768086633745,
+    "Past_Similar_Projects": -0.004222682622112413,
+    "Previous_Delivery_Success_Rate": 0.02920418680857706,
+    "Priority_Level": -0.0071805946907298095,
+    "Project_Budget_USD": -0.0025743041958653143,
+    "Project_Manager_Experience": 0.007156658370124469,
+    "Project_Phase": 0.02101894014172012,
+    "Project_Start_Month": 0.0015788132776352048,
+    "Regulatory_Compliance_Level": 0.001338334295391208,
+    "Requirement_Stability": 0.01953456211882813,
+    "Resource_Availability": 0.020370329243112033,
+    "Resource_Contention_Level": 0.011400084400135846,
+    "Risk_Management_Maturity": 0.016185975739854436,
+    "Schedule_Pressure": 0.023024045574562464,
+    "Seasonal_Risk_Factor": -0.0028024001835443846,
+    "Stakeholder_Count": 0.00656202121452687,
+    "Stakeholder_Engagement_Level": 0.029536458093904188,
+    "Team_Colocation": -0.01036274442371791,
+    "Team_Experience_Level": 0.023444709602599107,
+    "Team_Size": 0.004239495046250985,
+    "Team_Turnover_Rate": 0.020429016072816036,
+    "Tech_Environment_Stability": 0.05284843991213006,
+    "Technical_Debt_Level": 0.009871931170916634,
+    "Technology_Familiarity": 0.026795963375579657,
+    "Vendor_Reliability_Score": -0.0021027230496973117
+   },
+   "perm_rf": {
+    "Budget_Utilization_Rate": 0.008574438219935069,
+    "Change_Control_Maturity": 0.012313451072722045,
+    "Change_Request_Frequency": -0.005256441133886458,
+    "Client_Experience_Level": 0.0017181390856209806,
+    "Communication_Frequency": -0.007432414264480806,
+    "Complexity_Score": 0.09599736785459206,
+    "Contract_Type": 0.0021468886560298364,
+    "Cross_Functional_Dependencies": -0.002523004930289748,
+    "Current_Phase_Duration_Months": -0.017808080005594546,
+    "Data_Security_Requirements": 0.028238963974319353,
+    "Documentation_Quality": -0.008706269526201146,
+    "Estimated_Timeline_Months": 0.023607682019138394,
+    "Executive_Sponsorship": 0.009109073418392602,
+    "External_Dependencies_Count": 0.002683721517393859,
+    "Funding_Source": -0.010856129994519403,
+    "Geographical_Distribution": -0.006487165284005077,
+    "Historical_Risk_Incidents": 0.0009730957720170408,
+    "Industry_Volatility": -0.007666050182454531,
+    "Integration_Complexity": -0.0009346594156012059,
+    "Key_Stakeholder_Availability": 0.012595978445036923,
+    "Market_Volatility": -0.0023067431071839653,
+    "Methodology_Used": 0.0059726074856431,
+    "Org_Process_Maturity": 0.031192466858290597,
+    "Organizational_Change_Frequency": -0.0017408440055070955,
+    "Past_Similar_Projects": -0.005851070996096959,
+    "Previous_Delivery_Success_Rate": 0.00880119641596211,
+    "Priority_Level": -0.004877563541348662,
+    "Project_Budget_USD": -0.02234967265784284,
+    "Project_Manager_Experience": 0.010673794832545621,
+    "Project_Phase": 0.009637534652607194,
+    "Project_Start_Month": -0.008482209074874977,
+    "Regulatory_Compliance_Level": 0.0006172098277401431,
+    "Requirement_Stability": -0.01041795911272253,
+    "Resource_Availability": 0.008713918380528892,
+    "Resource_Contention_Level": 0.011736003300170364,
+    "Risk_Management_Maturity": 0.007335297018248717,
+    "Schedule_Pressure": -0.009634875844613144,
+    "Seasonal_Risk_Factor": 0.0069437146906147955,
+    "Stakeholder_Count": 0.011206209837069806,
+    "Stakeholder_Engagement_Level": 0.017781403986988815,
+    "Team_Colocation": 0.0001319254819568405,
+    "Team_Experience_Level": 0.027751105632256745,
+    "Team_Size": -0.004299363467776114,
+    "Team_Turnover_Rate": 0.009066061059039324,
+    "Tech_Environment_Stability": 0.07799117988319226,
+    "Technical_Debt_Level": 0.005402335065047688,
+    "Technology_Familiarity": 0.002381103954581243,
+    "Vendor_Reliability_Score": -0.006647686835578222
+   }
+  },
+  {
+   "seed": 33,
+   "n_train": 966,
+   "n_test": 415,
+   "test_critical": 71,
+   "baseline": {
+    "accuracy": 0.38072289156626504,
+    "macro_f1": 0.13787085514834205,
+    "within_one": 0.8289156626506025,
+    "f1_by_class": [
+     0,
+     0.5514834205933682,
+     0,
+     0
+    ],
+    "confusion": [
+     [
+      0,
+      92,
+      0,
+      0
+     ],
+     [
+      0,
+      158,
+      0,
+      0
+     ],
+     [
+      0,
+      94,
+      0,
+      0
+     ],
+     [
+      0,
+      71,
+      0,
+      0
+     ]
+    ]
+   },
+   "logreg": {
+    "accuracy": 0.6096385542168675,
+    "macro_f1": 0.5904080588799501,
+    "within_one": 0.9614457831325302,
+    "f1_by_class": [
+     0.7710843373493975,
+     0.6842105263157895,
+     0.3793103448275862,
+     0.527027027027027
+    ],
+    "confusion": [
+     [
+      64,
+      28,
+      0,
+      0
+     ],
+     [
+      10,
+      117,
+      21,
+      10
+     ],
+     [
+      0,
+      33,
+      33,
+      28
+     ],
+     [
+      0,
+      6,
+      26,
+      39
+     ]
+    ]
+   },
+   "rf": {
+    "accuracy": 0.4650602409638554,
+    "macro_f1": 0.3762694465107877,
+    "within_one": 0.891566265060241,
+    "f1_by_class": [
+     0.45112781954887227,
+     0.5905172413793104,
+     0.12698412698412698,
+     0.3364485981308411
+    ],
+    "confusion": [
+     [
+      30,
+      61,
+      1,
+      0
+     ],
+     [
+      9,
+      137,
+      8,
+      4
+     ],
+     [
+      2,
+      70,
+      8,
+      14
+     ],
+     [
+      0,
+      38,
+      15,
+      18
+     ]
+    ]
+   },
+   "perm_lr": {
+    "Budget_Utilization_Rate": 0.02222595948589338,
+    "Change_Control_Maturity": 0.023097955103215922,
+    "Change_Request_Frequency": -0.00036584555811403074,
+    "Client_Experience_Level": 0.008241746450095344,
+    "Communication_Frequency": -0.0003749291095493564,
+    "Complexity_Score": 0.04807942924966576,
+    "Contract_Type": 0.0075318262895522166,
+    "Cross_Functional_Dependencies": 0.009036568605534812,
+    "Current_Phase_Duration_Months": 0.011149505013228164,
+    "Data_Security_Requirements": 0.02446320074208101,
+    "Documentation_Quality": 0.023933230292814283,
+    "Estimated_Timeline_Months": 0.02177728800811059,
+    "Executive_Sponsorship": 0.024996087139397234,
+    "External_Dependencies_Count": -0.00821578757121022,
+    "Funding_Source": -0.002430390842966812,
+    "Geographical_Distribution": -0.011318526607117666,
+    "Historical_Risk_Incidents": 0.004252473096496345,
+    "Industry_Volatility": 0.013216518773903507,
+    "Integration_Complexity": 0.008345812327435734,
+    "Key_Stakeholder_Availability": 0.020303525390632366,
+    "Market_Volatility": -0.0059822580191701835,
+    "Methodology_Used": -0.0024430875271318855,
+    "Org_Process_Maturity": 0.04462418743072568,
+    "Organizational_Change_Frequency": -0.015297468020768886,
+    "Past_Similar_Projects": 0.002286958382049953,
+    "Previous_Delivery_Success_Rate": 0.032553928342849016,
+    "Priority_Level": 0.010702716476209942,
+    "Project_Budget_USD": 0.01640340413727548,
+    "Project_Manager_Experience": 0.02954308684836778,
+    "Project_Phase": 0.02518353944128752,
+    "Project_Start_Month": 0.008353281741986351,
+    "Regulatory_Compliance_Level": 0.0023365641099382848,
+    "Requirement_Stability": 0.02075917275330282,
+    "Resource_Availability": 0.02898447939457453,
+    "Resource_Contention_Level": 0.03173951280039459,
+    "Risk_Management_Maturity": 0.020197904452051867,
+    "Schedule_Pressure": 0.011124296619891968,
+    "Seasonal_Risk_Factor": -0.0026346625315007977,
+    "Stakeholder_Count": -0.008976382953430284,
+    "Stakeholder_Engagement_Level": 0.04195258737336564,
+    "Team_Colocation": 0.0048574953177392315,
+    "Team_Experience_Level": 0.020864898671740868,
+    "Team_Size": -0.0001857293400230331,
+    "Team_Turnover_Rate": 0.039378143541328736,
+    "Tech_Environment_Stability": 0.052238367630877636,
+    "Technical_Debt_Level": 0.014482657540460409,
+    "Technology_Familiarity": 0.00473188740650458,
+    "Vendor_Reliability_Score": 0.01348853811641552
+   },
+   "perm_rf": {
+    "Budget_Utilization_Rate": -0.0017416589834835146,
+    "Change_Control_Maturity": 0.0062762260136556836,
+    "Change_Request_Frequency": 0.005972203493779952,
+    "Client_Experience_Level": -0.002752505067946017,
+    "Communication_Frequency": 0.0025950447820595004,
+    "Complexity_Score": 0.03934610649179595,
+    "Contract_Type": 0.0025166608181200387,
+    "Cross_Functional_Dependencies": 0.004498457058056293,
+    "Current_Phase_Duration_Months": 0.001527944873334482,
+    "Data_Security_Requirements": 0.008504445472453973,
+    "Documentation_Quality": -6.799559479055602e-05,
+    "Estimated_Timeline_Months": -0.016123079003500036,
+    "Executive_Sponsorship": 0.007119282657205998,
+    "External_Dependencies_Count": 0.006814236949670038,
+    "Funding_Source": 0.0010669987590876857,
+    "Geographical_Distribution": -0.004488182300391534,
+    "Historical_Risk_Incidents": 0.000712266123970203,
+    "Industry_Volatility": -0.01347835746990228,
+    "Integration_Complexity": -0.008177998591519964,
+    "Key_Stakeholder_Availability": 0.012439306112824344,
+    "Market_Volatility": -0.003403901732822808,
+    "Methodology_Used": 0.009131828159862946,
+    "Org_Process_Maturity": 0.004270691437959144,
+    "Organizational_Change_Frequency": -0.007029952884364921,
+    "Past_Similar_Projects": -0.015219696560291448,
+    "Previous_Delivery_Success_Rate": -0.012249205735711957,
+    "Priority_Level": -0.004210600480187361,
+    "Project_Budget_USD": -0.0006190671536788206,
+    "Project_Manager_Experience": 0.0030690968631352233,
+    "Project_Phase": -0.0018240701518493219,
+    "Project_Start_Month": 0.009452074011409925,
+    "Regulatory_Compliance_Level": -0.009818718977242513,
+    "Requirement_Stability": 0.003123493752856199,
+    "Resource_Availability": -0.010868449928907323,
+    "Resource_Contention_Level": -0.0027617889863312075,
+    "Risk_Management_Maturity": -0.003250272202834803,
+    "Schedule_Pressure": -0.02138961979095566,
+    "Seasonal_Risk_Factor": -0.0076160937217001345,
+    "Stakeholder_Count": -0.005230617396911478,
+    "Stakeholder_Engagement_Level": 0.014067450312046184,
+    "Team_Colocation": -0.00607919848433371,
+    "Team_Experience_Level": 0.030363237005748684,
+    "Team_Size": -0.02215453892183285,
+    "Team_Turnover_Rate": 0.00045352462882219946,
+    "Tech_Environment_Stability": 0.026071217729580487,
+    "Technical_Debt_Level": 0.0003091974853598652,
+    "Technology_Familiarity": -0.008128675922291903,
+    "Vendor_Reliability_Score": -0.0012152998214638628
+   }
+  },
+  {
+   "seed": 44,
+   "n_train": 966,
+   "n_test": 415,
+   "test_critical": 71,
+   "baseline": {
+    "accuracy": 0.38072289156626504,
+    "macro_f1": 0.13787085514834205,
+    "within_one": 0.8289156626506025,
+    "f1_by_class": [
+     0,
+     0.5514834205933682,
+     0,
+     0
+    ],
+    "confusion": [
+     [
+      0,
+      92,
+      0,
+      0
+     ],
+     [
+      0,
+      158,
+      0,
+      0
+     ],
+     [
+      0,
+      94,
+      0,
+      0
+     ],
+     [
+      0,
+      71,
+      0,
+      0
+     ]
+    ]
+   },
+   "logreg": {
+    "accuracy": 0.636144578313253,
+    "macro_f1": 0.6132548448602029,
+    "within_one": 0.9614457831325302,
+    "f1_by_class": [
+     0.7411764705882354,
+     0.701949860724234,
+     0.4363636363636364,
+     0.5735294117647058
+    ],
+    "confusion": [
+     [
+      63,
+      28,
+      1,
+      0
+     ],
+     [
+      15,
+      126,
+      11,
+      6
+     ],
+     [
+      0,
+      38,
+      36,
+      20
+     ],
+     [
+      0,
+      9,
+      23,
+      39
+     ]
+    ]
+   },
+   "rf": {
+    "accuracy": 0.5277108433734939,
+    "macro_f1": 0.4554898009464573,
+    "within_one": 0.9060240963855422,
+    "f1_by_class": [
+     0.48529411764705876,
+     0.6189473684210527,
+     0.16216216216216217,
+     0.5555555555555556
+    ],
+    "confusion": [
+     [
+      33,
+      58,
+      1,
+      0
+     ],
+     [
+      9,
+      147,
+      2,
+      0
+     ],
+     [
+      2,
+      76,
+      9,
+      7
+     ],
+     [
+      0,
+      36,
+      5,
+      30
+     ]
+    ]
+   },
+   "perm_lr": {
+    "Budget_Utilization_Rate": 0.0248391326954935,
+    "Change_Control_Maturity": 0.027844582154074076,
+    "Change_Request_Frequency": -0.0013388995176922454,
+    "Client_Experience_Level": 0.00974767270180051,
+    "Communication_Frequency": -0.0002706643472510188,
+    "Complexity_Score": 0.04231757634236777,
+    "Contract_Type": 0.0010074691087980092,
+    "Cross_Functional_Dependencies": -0.004874760811598988,
+    "Current_Phase_Duration_Months": -0.00510020472875472,
+    "Data_Security_Requirements": 0.020288480069781196,
+    "Documentation_Quality": 0.009737347911819535,
+    "Estimated_Timeline_Months": 0.015738300848545106,
+    "Executive_Sponsorship": 0.03106917275031773,
+    "External_Dependencies_Count": 0.010717159164257972,
+    "Funding_Source": -0.011835219446609294,
+    "Geographical_Distribution": 0.004404408214794671,
+    "Historical_Risk_Incidents": 0.001053256797057293,
+    "Industry_Volatility": 0.00966992283721028,
+    "Integration_Complexity": 0.015791411826277486,
+    "Key_Stakeholder_Availability": 0.02659273791229914,
+    "Market_Volatility": 0.013306937767887828,
+    "Methodology_Used": 0.004236483354457217,
+    "Org_Process_Maturity": 0.05996529344154607,
+    "Organizational_Change_Frequency": -0.0012681241053714338,
+    "Past_Similar_Projects": 0.007755087523240611,
+    "Previous_Delivery_Success_Rate": 0.015437896269827315,
+    "Priority_Level": 0.003800626677357958,
+    "Project_Budget_USD": 0.019506564962703348,
+    "Project_Manager_Experience": 0.03183928909635888,
+    "Project_Phase": 0.018787837063654316,
+    "Project_Start_Month": -0.0007048758491587925,
+    "Regulatory_Compliance_Level": 0.00897518078313638,
+    "Requirement_Stability": 0.01562143200306835,
+    "Resource_Availability": 0.027698383207218402,
+    "Resource_Contention_Level": 0.04303568109491981,
+    "Risk_Management_Maturity": 0.03552036510055231,
+    "Schedule_Pressure": 0.014736227050460293,
+    "Seasonal_Risk_Factor": 0.0008498962367905852,
+    "Stakeholder_Count": 0.0050858141646693555,
+    "Stakeholder_Engagement_Level": 0.02673265930230584,
+    "Team_Colocation": 0.011703540667474885,
+    "Team_Experience_Level": 0.01635250105457094,
+    "Team_Size": 0.020079385564695424,
+    "Team_Turnover_Rate": 0.03285976372875684,
+    "Tech_Environment_Stability": 0.04853660027147103,
+    "Technical_Debt_Level": 0.013143867674399309,
+    "Technology_Familiarity": 0.028176542226157213,
+    "Vendor_Reliability_Score": -0.00014354738372113207
+   },
+   "perm_rf": {
+    "Budget_Utilization_Rate": 0.009135593465125732,
+    "Change_Control_Maturity": 0.002954922109866772,
+    "Change_Request_Frequency": 0.0014555670859247212,
+    "Client_Experience_Level": -0.008743546520470677,
+    "Communication_Frequency": 7.658542210375874e-05,
+    "Complexity_Score": 0.05763542126125346,
+    "Contract_Type": 0.0027186026930473375,
+    "Cross_Functional_Dependencies": -1.2808618935341206e-05,
+    "Current_Phase_Duration_Months": -0.005460348126135717,
+    "Data_Security_Requirements": 0.01617912288369605,
+    "Documentation_Quality": 0.0010819495944341024,
+    "Estimated_Timeline_Months": 0.023803074379931084,
+    "Executive_Sponsorship": -0.0050117302805277415,
+    "External_Dependencies_Count": -0.0015477041505604545,
+    "Funding_Source": 0.008335942144728806,
+    "Geographical_Distribution": -0.009732136361701615,
+    "Historical_Risk_Incidents": 0.0033364311875330732,
+    "Industry_Volatility": 0.0002844412940246066,
+    "Integration_Complexity": 7.648749739099421e-05,
+    "Key_Stakeholder_Availability": 0.0010869177871892972,
+    "Market_Volatility": 0.009676379936995438,
+    "Methodology_Used": 0.003111956070711445,
+    "Org_Process_Maturity": 0.0332557406116088,
+    "Organizational_Change_Frequency": 0.003544897755764572,
+    "Past_Similar_Projects": -0.002511905160887007,
+    "Previous_Delivery_Success_Rate": -0.0008463119563378677,
+    "Priority_Level": 0.0011515834433900585,
+    "Project_Budget_USD": -0.004806584143904742,
+    "Project_Manager_Experience": 0.018594946272246227,
+    "Project_Phase": 0.009337051033602217,
+    "Project_Start_Month": 0.005123430224123186,
+    "Regulatory_Compliance_Level": -0.008375997508751417,
+    "Requirement_Stability": -0.004819339183601519,
+    "Resource_Availability": 0.00015110206694894193,
+    "Resource_Contention_Level": 0.013715282739514759,
+    "Risk_Management_Maturity": 0.012684506344806187,
+    "Schedule_Pressure": 0.0015342961742018102,
+    "Seasonal_Risk_Factor": 0.004241156521609946,
+    "Stakeholder_Count": -0.0005845306166670783,
+    "Stakeholder_Engagement_Level": -0.007541299676382303,
+    "Team_Colocation": -0.006979900508058671,
+    "Team_Experience_Level": 0.026314334193447437,
+    "Team_Size": -0.007394588288331487,
+    "Team_Turnover_Rate": 0.02163186085166659,
+    "Tech_Environment_Stability": 0.07090863173904799,
+    "Technical_Debt_Level": -0.0052734859300451005,
+    "Technology_Familiarity": 0.014191757555358933,
+    "Vendor_Reliability_Score": 0.004498119265870348
+   }
+  },
+  {
+   "seed": 55,
+   "n_train": 966,
+   "n_test": 415,
+   "test_critical": 71,
+   "baseline": {
+    "accuracy": 0.38072289156626504,
+    "macro_f1": 0.13787085514834205,
+    "within_one": 0.8289156626506025,
+    "f1_by_class": [
+     0,
+     0.5514834205933682,
+     0,
+     0
+    ],
+    "confusion": [
+     [
+      0,
+      92,
+      0,
+      0
+     ],
+     [
+      0,
+      158,
+      0,
+      0
+     ],
+     [
+      0,
+      94,
+      0,
+      0
+     ],
+     [
+      0,
+      71,
+      0,
+      0
+     ]
+    ]
+   },
+   "logreg": {
+    "accuracy": 0.5879518072289157,
+    "macro_f1": 0.5803845046024151,
+    "within_one": 0.9710843373493976,
+    "f1_by_class": [
+     0.6705202312138728,
+     0.6264367816091955,
+     0.4245810055865922,
+     0.6
+    ],
+    "confusion": [
+     [
+      58,
+      34,
+      0,
+      0
+     ],
+     [
+      22,
+      109,
+      25,
+      2
+     ],
+     [
+      0,
+      38,
+      38,
+      18
+     ],
+     [
+      1,
+      9,
+      22,
+      39
+     ]
+    ]
+   },
+   "rf": {
+    "accuracy": 0.5012048192771085,
+    "macro_f1": 0.4086896436459213,
+    "within_one": 0.9228915662650602,
+    "f1_by_class": [
+     0.49230769230769234,
+     0.6242038216560509,
+     0.06779661016949153,
+     0.45045045045045046
+    ],
+    "confusion": [
+     [
+      32,
+      59,
+      0,
+      1
+     ],
+     [
+      6,
+      147,
+      3,
+      2
+     ],
+     [
+      0,
+      78,
+      4,
+      12
+     ],
+     [
+      0,
+      29,
+      17,
+      25
+     ]
+    ]
+   },
+   "perm_lr": {
+    "Budget_Utilization_Rate": 0.009723254666891648,
+    "Change_Control_Maturity": 0.0201921418156152,
+    "Change_Request_Frequency": -0.0024048791488346564,
+    "Client_Experience_Level": -0.011554588077626956,
+    "Communication_Frequency": 0.0006101010324321235,
+    "Complexity_Score": 0.026999094804833795,
+    "Contract_Type": -0.0173532989235707,
+    "Cross_Functional_Dependencies": -0.0021338849274892637,
+    "Current_Phase_Duration_Months": 0.002096327343825181,
+    "Data_Security_Requirements": 0.0013567753978930657,
+    "Documentation_Quality": -0.006087786861108409,
+    "Estimated_Timeline_Months": 0.03724262426387581,
+    "Executive_Sponsorship": 0.0197077080787094,
+    "External_Dependencies_Count": 0.014623352333247111,
+    "Funding_Source": -0.006158413036457293,
+    "Geographical_Distribution": 0.004563002814227279,
+    "Historical_Risk_Incidents": -0.0005249433426661362,
+    "Industry_Volatility": 0.0023842166210962246,
+    "Integration_Complexity": 0.014258973355531243,
+    "Key_Stakeholder_Availability": 0.017724913154601046,
+    "Market_Volatility": -0.004063806367392786,
+    "Methodology_Used": 0.00467540495094021,
+    "Org_Process_Maturity": 0.03405507759551666,
+    "Organizational_Change_Frequency": 0.0020491233284352464,
+    "Past_Similar_Projects": 0.0022718467214128215,
+    "Previous_Delivery_Success_Rate": 0.04863437270096956,
+    "Priority_Level": -0.0022038168917399106,
+    "Project_Budget_USD": -0.006465322703629872,
+    "Project_Manager_Experience": 0.011996863261292604,
+    "Project_Phase": 0.031424670574380476,
+    "Project_Start_Month": -0.004448963638150579,
+    "Regulatory_Compliance_Level": 0.00550949057850747,
+    "Requirement_Stability": 0.023602495124403083,
+    "Resource_Availability": 0.002835205966407184,
+    "Resource_Contention_Level": 0.03047055574148198,
+    "Risk_Management_Maturity": 0.01779547280840832,
+    "Schedule_Pressure": -0.0029655431107313834,
+    "Seasonal_Risk_Factor": 0.001716300057994835,
+    "Stakeholder_Count": 0.006556553772704921,
+    "Stakeholder_Engagement_Level": 0.03980327140168305,
+    "Team_Colocation": 0.001659264729140279,
+    "Team_Experience_Level": 0.023661754072918557,
+    "Team_Size": 0.011357630348366565,
+    "Team_Turnover_Rate": 0.027151051561260076,
+    "Tech_Environment_Stability": 0.08929057831816807,
+    "Technical_Debt_Level": 0.014968878994109036,
+    "Technology_Familiarity": 0.04465525253697004,
+    "Vendor_Reliability_Score": 0.008009715410066676
+   },
+   "perm_rf": {
+    "Budget_Utilization_Rate": 0.003913234331707871,
+    "Change_Control_Maturity": 0.008413859516555452,
+    "Change_Request_Frequency": 0.013966311749875468,
+    "Client_Experience_Level": 0.01050627614566115,
+    "Communication_Frequency": 0.0051565176532565316,
+    "Complexity_Score": 0.07073910320484633,
+    "Contract_Type": 0.00949252100827134,
+    "Cross_Functional_Dependencies": 0.0043270367450314135,
+    "Current_Phase_Duration_Months": 0.0044407971539553075,
+    "Data_Security_Requirements": 0.020398285939216203,
+    "Documentation_Quality": 0.004843544847058605,
+    "Estimated_Timeline_Months": 0.010098514002899609,
+    "Executive_Sponsorship": 0.0016407668771838597,
+    "External_Dependencies_Count": 0.00552219444172795,
+    "Funding_Source": 0.003102041236904792,
+    "Geographical_Distribution": -0.00910833556965999,
+    "Historical_Risk_Incidents": 0.0018983635406827903,
+    "Industry_Volatility": 0.002664003903822968,
+    "Integration_Complexity": 0.004487563891991582,
+    "Key_Stakeholder_Availability": 0.007763993452081841,
+    "Market_Volatility": -0.01465475991021431,
+    "Methodology_Used": 0.005089580290699188,
+    "Org_Process_Maturity": 0.023867020461382615,
+    "Organizational_Change_Frequency": 0.002666104145411611,
+    "Past_Similar_Projects": 0.02106208047573706,
+    "Previous_Delivery_Success_Rate": 0.0026537893225599962,
+    "Priority_Level": 0.005015168245571781,
+    "Project_Budget_USD": -0.01175195086655865,
+    "Project_Manager_Experience": 0.004655821436329551,
+    "Project_Phase": 0.008794183412548099,
+    "Project_Start_Month": 0.002705510471828043,
+    "Regulatory_Compliance_Level": 0.008707417075803284,
+    "Requirement_Stability": 0.006749649473510755,
+    "Resource_Availability": -0.004161958518557034,
+    "Resource_Contention_Level": 0.004523055544339016,
+    "Risk_Management_Maturity": 0.01765997733613191,
+    "Schedule_Pressure": -0.0032219870817967546,
+    "Seasonal_Risk_Factor": -0.0021409564114595048,
+    "Stakeholder_Count": 0.011218476747608971,
+    "Stakeholder_Engagement_Level": 0.01626343596746564,
+    "Team_Colocation": 0.0053034752989223515,
+    "Team_Experience_Level": 0.015539597028488191,
+    "Team_Size": 0.0030325963305919044,
+    "Team_Turnover_Rate": 0.010950658393101961,
+    "Tech_Environment_Stability": 0.057688219981758306,
+    "Technical_Debt_Level": -0.0009317104333080861,
+    "Technology_Familiarity": 0.011685438020448968,
+    "Vendor_Reliability_Score": -0.0026797809627169453
+   }
+  }
+ ],
+ "summary": {
+  "baseline": {
+   "accuracy": {
+    "mean": 0.38072289156626504,
+    "min": 0.38072289156626504,
+    "max": 0.38072289156626504
+   },
+   "macro_f1": {
+    "mean": 0.13787085514834205,
+    "min": 0.13787085514834205,
+    "max": 0.13787085514834205
+   },
+   "within_one": {
+    "mean": 0.8289156626506025,
+    "min": 0.8289156626506025,
+    "max": 0.8289156626506025
+   }
+  },
+  "logreg": {
+   "accuracy": {
+    "mean": 0.6154216867469879,
+    "min": 0.5879518072289157,
+    "max": 0.636144578313253
+   },
+   "macro_f1": {
+    "mean": 0.5997612457869252,
+    "min": 0.5803845046024151,
+    "max": 0.6132548448602029
+   },
+   "within_one": {
+    "mean": 0.9638554216867469,
+    "min": 0.9590361445783132,
+    "max": 0.9710843373493976
+   }
+  },
+  "rf": {
+   "accuracy": {
+    "mean": 0.5050602409638554,
+    "min": 0.4650602409638554,
+    "max": 0.5277108433734939
+   },
+   "macro_f1": {
+    "mean": 0.42889510642525386,
+    "min": 0.3762694465107877,
+    "max": 0.4663587027223391
+   },
+   "within_one": {
+    "mean": 0.906024096385542,
+    "min": 0.891566265060241,
+    "max": 0.9228915662650602
+   }
+  }
+ },
+ "best_model": "logreg",
+ "importance_best": {
+  "Tech_Environment_Stability": 0.06333762065893386,
+  "Org_Process_Maturity": 0.050334345697921556,
+  "Stakeholder_Engagement_Level": 0.037603629789151105,
+  "Previous_Delivery_Success_Rate": 0.03219361467048287,
+  "Team_Turnover_Rate": 0.030933536820243596,
+  "Complexity_Score": 0.030011222632836766,
+  "Team_Experience_Level": 0.027342522756975667,
+  "Estimated_Timeline_Months": 0.02674389357595028,
+  "Resource_Contention_Level": 0.02668764351885628,
+  "Technology_Familiarity": 0.026276712258195452,
+  "Executive_Sponsorship": 0.024911458328763826,
+  "Project_Phase": 0.023115994323562834,
+  "Data_Security_Requirements": 0.022759488840289836,
+  "Requirement_Stability": 0.022598381148067538,
+  "Resource_Availability": 0.02215691431580049,
+  "Key_Stakeholder_Availability": 0.021696724581913164,
+  "Risk_Management_Maturity": 0.02079262325523889,
+  "Change_Control_Maturity": 0.020131056745700735,
+  "Project_Manager_Experience": 0.019137282426211065,
+  "Budget_Utilization_Rate": 0.014927115809732707,
+  "Documentation_Quality": 0.014073288666241223,
+  "Integration_Complexity": 0.013730812676126688,
+  "Technical_Debt_Level": 0.012980594584213443,
+  "Team_Size": 0.012434417724418681,
+  "Schedule_Pressure": 0.011868254226936699,
+  "Regulatory_Compliance_Level": 0.006489311993624842,
+  "Industry_Volatility": 0.005710893294234116,
+  "Market_Volatility": 0.005442071603489107,
+  "External_Dependencies_Count": 0.005412842875916058,
+  "Team_Colocation": 0.005224196124365155,
+  "Project_Budget_USD": 0.005026334057767564,
+  "Stakeholder_Count": 0.004679904844912904,
+  "Client_Experience_Level": 0.004034215956856113,
+  "Vendor_Reliability_Score": 0.004024016668320552,
+  "Methodology_Used": 0.00394599614255419,
+  "Priority_Level": 0.003545785896071544,
+  "Current_Phase_Duration_Months": 0.0033212126187817624,
+  "Past_Similar_Projects": 0.002306314156202231,
+  "Historical_Risk_Incidents": 0.002017221984903831,
+  "Geographical_Distribution": 0.0016749764185433652,
+  "Project_Start_Month": 0.0009767401272344175,
+  "Cross_Functional_Dependencies": 0.0005829981462058375,
+  "Communication_Frequency": -0.00043381904045064105,
+  "Organizational_Change_Frequency": -0.0008504121040482076,
+  "Change_Request_Frequency": -0.0010457411656478472,
+  "Seasonal_Risk_Factor": -0.0011286437959108146,
+  "Contract_Type": -0.0011552321337709778,
+  "Funding_Source": -0.004762082848684446
+ },
+ "importance_other": {
+  "Complexity_Score": 0.07108488005470062,
+  "Tech_Environment_Stability": 0.05997524647152234,
+  "Team_Experience_Level": 0.029881732189905474,
+  "Org_Process_Maturity": 0.02151972740293725,
+  "Data_Security_Requirements": 0.021121454693750527,
+  "Estimated_Timeline_Months": 0.014990690478993643,
+  "Project_Manager_Experience": 0.01172761609245152,
+  "Team_Turnover_Rate": 0.010438716786484026,
+  "Risk_Management_Maturity": 0.0090578335607659,
+  "Stakeholder_Engagement_Level": 0.009013598183262994,
+  "Key_Stakeholder_Availability": 0.006570652245945925,
+  "Resource_Contention_Level": 0.006404825973712081,
+  "Methodology_Used": 0.006201427841655012,
+  "Budget_Utilization_Rate": 0.005768757846220174,
+  "Change_Control_Maturity": 0.00560751699919753,
+  "Technology_Familiarity": 0.005166357116120131,
+  "Executive_Sponsorship": 0.004701745391666024,
+  "Communication_Frequency": 0.004464093745627126,
+  "Project_Phase": 0.003973167876234414,
+  "Cross_Functional_Dependencies": 0.0031679402385574873,
+  "Change_Request_Frequency": 0.002993510170469031,
+  "External_Dependencies_Count": 0.002927986798142135,
+  "Contract_Type": 0.0020578416780555387,
+  "Historical_Risk_Incidents": 0.001707683053147176,
+  "Project_Start_Month": 0.0016564834076598517,
+  "Seasonal_Risk_Factor": 0.0011563128596126329,
+  "Resource_Availability": 0.0011517967834001907,
+  "Vendor_Reliability_Score": 0.0010880007258434337,
+  "Stakeholder_Count": 0.0009100751005283106,
+  "Funding_Source": 0.0008882179468368814,
+  "Past_Similar_Projects": 0.0006589189772328693,
+  "Requirement_Stability": 0.0003093430098348282,
+  "Technical_Debt_Level": 0.00015016831801451699,
+  "Team_Size": -0.00024384509980418843,
+  "Organizational_Change_Frequency": -0.0005637734545821949,
+  "Client_Experience_Level": -0.0005747476372353252,
+  "Previous_Delivery_Success_Rate": -0.0007035071438085126,
+  "Priority_Level": -0.0007222116954610797,
+  "Team_Colocation": -0.0010623854731834398,
+  "Regulatory_Compliance_Level": -0.0015193566714181484,
+  "Documentation_Quality": -0.0015444338973313876,
+  "Current_Phase_Duration_Months": -0.0028387097332630744,
+  "Market_Volatility": -0.002873205884224354,
+  "Integration_Complexity": -0.0029879881262120417,
+  "Industry_Volatility": -0.003803745250426005,
+  "Geographical_Distribution": -0.005088504626376718,
+  "Project_Budget_USD": -0.0064355891190879064,
+  "Schedule_Pressure": -0.008475868222954456
+ },
+ "rank_agreement_models": 0.5071645679548417,
+ "rank_agreement_assoc": 0.7793399242541363,
+ "top12_in_all_runs": [
+  "Org_Process_Maturity",
+  "Stakeholder_Engagement_Level",
+  "Team_Turnover_Rate",
+  "Tech_Environment_Stability"
+ ],
+ "power_h2": {
+  "0.3": 0.60575,
+  "0.35": 0.7385,
+  "0.4": 0.84175,
+  "0.5": 0.96425
+ }
+}
