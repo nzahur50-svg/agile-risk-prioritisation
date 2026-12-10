@@ -84,6 +84,17 @@ h2{font-size:24px;margin:0 0 8px}
 .lead{font-size:16px;max-width:75ch}
 @media(max-width:760px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:2em minmax(0,1fr);gap:2px 8px;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;grid-column:2}.stack td:first-child{grid-column:1;grid-row:1 / span 6}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-size:13px}.stack td.n{text-align:left}}
 .warn{border-left:3px solid var(--coral);padding:8px 12px;background:var(--panel);font-size:14px}
+.src{display:inline-block;font:600 10.5px Inter,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:1px}
+.src.jira{background:var(--acc);color:var(--bg)}
+.src.est{background:var(--med);color:#1a1405}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px 16px;text-align:center;background:var(--panel)}
+.drop.over{border-color:var(--acc);background:var(--tint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:92px}
+.stat b{display:block;font:700 19px "Inter Tight";letter-spacing:-.02em}
+.bd{width:100%;height:auto;max-width:560px}
+.ev{font-size:12.5px;color:var(--mute)}
+.cap{font-size:12.5px;color:var(--coral)}
 </style>
 
 <header class="pad"><div class="wrap">
@@ -91,6 +102,7 @@ h2{font-size:24px;margin:0 0 8px}
   <p>Describe an agile IT project. The model estimates its risk level, then ranks the risks to address first by how much fixing each one lowers the chance of a High or Critical rating, and by whether the team can control it.</p>
   <nav role="tablist">
     <button role="tab" data-tab="sim" aria-selected="true">Simulate a project</button>
+    <button role="tab" data-tab="jira" aria-selected="false">Import from Jira</button>
     <button role="tab" data-tab="how" aria-selected="false">How it works</button>
     <button role="tab" data-tab="ev" aria-selected="false">Model evidence</button>
     <button role="tab" data-tab="s2" aria-selected="false">Stage 2 status</button>
@@ -153,10 +165,70 @@ h2{font-size:24px;margin:0 0 8px}
   </div>
 </section>
 
+<section id="tab-jira" hidden>
+  <h2>Read a real project from Jira</h2>
+  <p class="lead" style="max-width:76ch">Export your issues from Jira as a CSV file and the tool fills in every factor it can measure, so the risk reading comes from your own sprint data instead of dropdown guesses. The file is read inside this page and is never uploaded anywhere.</p>
+
+  <div class="cols" style="margin-top:16px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)">
+    <div class="panel">
+      <h3>1. Get the file out of Jira</h3>
+      <ol style="margin:8px 0 0;padding-left:20px;font-size:14px">
+        <li>Open your project's issue search and clear the filters so every issue shows, not just the open ones.</li>
+        <li>Choose <b>Export → Export Excel CSV (all fields)</b>.</li>
+        <li>Load that file below. Nothing leaves your computer.</li>
+      </ol>
+      <p class="note" style="margin-top:10px">It reads the standard Jira columns: issue type, status, priority, assignee, created, resolved, due date, sprint, story points, labels, components, issue links and comments. Missing columns are simply skipped.</p>
+    </div>
+
+    <div class="drop" id="drop">
+      <p style="margin:0 0 12px"><b>Drop your Jira CSV here</b>, or</p>
+      <div class="row" style="justify-content:center">
+        <input type="file" id="file" accept=".csv,text/csv" style="display:none">
+        <button class="btn solid" id="pick">Choose a CSV file</button>
+        <button class="btn" id="demo">Use the sample project</button>
+      </div>
+      <p class="note" style="margin:12px 0 0">No Jira handy? The sample is an export from a made-up e-commerce replatform, 76 issues over 6 sprints.</p>
+      <p class="cap" id="jerr" hidden></p>
+    </div>
+  </div>
+
+  <div id="jres" hidden>
+    <div class="panel" style="margin-top:18px">
+      <h3>What was in the file</h3>
+      <div class="chips" id="jstats"></div>
+    </div>
+
+    <div class="cols" style="margin-top:18px;display:grid;gap:18px">
+      <div class="panel" id="bdPanel" hidden>
+        <h3>Current sprint burndown</h3>
+        <p class="note" style="margin-top:-2px" id="bdNote"></p>
+        <div id="bd"></div>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between">
+          <h3>Factors measured from your Jira data</h3>
+          <button class="btn solid" id="apply">Use these in the simulator</button>
+        </div>
+        <p class="note" style="margin-top:2px">Each row shows the rule used and the evidence behind it. <span class="src jira">Jira</span> means it is counted straight from the export; <span class="src est">estimate</span> means a threshold or assumption was applied. The factors not listed here stay at whatever you set on the Simulate tab, because Jira cannot tell you about budget, contract type or sponsorship.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Factor</th><th>Value</th><th>How it was worked out</th></tr></thead>
+          <tbody id="jrows"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="warn" style="margin-top:18px">
+      <b>Read the thresholds as assumptions, not measurements.</b> The 1,381 training projects never defined how much sprint churn counts as “Volatile” requirements, or how far behind a burndown has to be before a project is under schedule pressure. The cut-offs here are reasonable choices, not calibrated ones. Asking practitioners where those lines sit is exactly the kind of question Stage 2 is for. Until then, treat an imported reading as a prompt for discussion, not a measurement.
+    </div>
+  </div>
+</section>
+
 <section id="tab-how" hidden>
   <h2>What happens when you change a factor</h2>
   <p class="lead">The tool follows the same steps as the research. The method is described in full in the manuscript.</p>
   <div class="steps" style="margin-top:16px">
+    <div class="step"><h3>0. Or read it from Jira</h3><p>The Import from Jira tab measures 17 of the 48 factors from a Jira CSV export, including schedule pressure from the current sprint's burndown and requirement stability from sprint churn. The rest are described by hand below.</p></div>
     <div class="step"><h3>1. Describe the project</h3><p>48 factors, for example team experience, technical-environment stability and stakeholder engagement. 22 of them match risks in the published list of Wallace and Keil (2004).</p></div>
     <div class="step"><h3>2. Turn it into numbers</h3><p>Number factors are rescaled so that 0 means “average project” and 1 means “one typical spread above average”. Each category (e.g. “Junior”) becomes a 0/1 switch.</p></div>
     <div class="step"><h3>3. Score each risk level</h3><p>Logistic regression gives each level a score: a weighted sum of the numbers. The weights were learned from the 1,381 projects. Scores become probabilities that add to 100%.</p></div>
@@ -197,6 +269,7 @@ h2{font-size:24px;margin:0 0 8px}
 </div></main>
 
 <script src="model.js"></script>
+<script src="jira-import.js"></script>
 <script>
 {
 const M = window.RISK_MODEL;
@@ -207,7 +280,7 @@ const levers = M.factors.filter(f => M.factor_meta[f].risk_items).sort((a,b) => 
 const context = M.factors.filter(f => !M.factor_meta[f].risk_items);
 const pct = x => (100*x).toFixed(0) + '%';
 const HIGH_IMPACT = 0.03;
-let state = {}, base = {}, history = [], control = {};
+let state = {}, base = {}, history = [], control = {}, source = {};
 levers.forEach(f => control[f] = M.factor_meta[f].control);
 
 function encode(v){
@@ -285,13 +358,14 @@ const quad = (c, high) => (high ? (control[c] === 'high' ? 'act' : 'esc') : (con
 function inputFor(c){
   const meta = M.factor_meta[c], id = 'in-' + c;
   const hint = meta.risk_topic ? `<small> · ${esc(meta.risk_topic)}</small>` : '';
+  const badge = source[c] ? `<span class="src ${source[c] === 'good' ? 'jira' : 'est'}" title="${esc(source[c] === 'good' ? 'Counted from your Jira export' : 'Worked out from your Jira export using a threshold')}">${source[c] === 'good' ? 'Jira' : 'estimate'}</span>` : '';
   if (meta.type === 'categorical'){
     const opts = M.cat_meta[c].levels.map(l => `<option${l === state[c] ? ' selected' : ''}>${esc(l)}</option>`).join('');
-    return `<label class="f" for="${id}">${esc(meta.label)}${hint}</label><select id="${id}" data-f="${c}">${opts}</select>`;
+    return `<label class="f" for="${id}">${esc(meta.label)}${hint}${badge}</label><select id="${id}" data-f="${c}">${opts}</select>`;
   }
   const m = M.num_meta[c], step = m.decimals ? Math.pow(10, -m.decimals) : 1;
   const st = c === 'Project_Budget_USD' ? 1000 : step;
-  return `<label class="f" for="${id}">${esc(meta.label)}${hint}</label><div class="rng"><input type="range" id="${id}" data-f="${c}" min="${m.min}" max="${m.max}" step="${st}" value="${state[c]}"><input type="number" id="${id}-n" data-f="${c}" min="${m.min}" max="${m.max}" step="${st}" value="${state[c]}" aria-label="${esc(meta.label)} value"></div>`;
+  return `<label class="f" for="${id}">${esc(meta.label)}${hint}${badge}</label><div class="rng"><input type="range" id="${id}" data-f="${c}" min="${m.min}" max="${m.max}" step="${st}" value="${state[c]}"><input type="number" id="${id}-n" data-f="${c}" min="${m.min}" max="${m.max}" step="${st}" value="${state[c]}" aria-label="${esc(meta.label)} value"></div>`;
 }
 function buildInputs(){
   $('levers').innerHTML = levers.map(inputFor).join('');
@@ -363,14 +437,15 @@ document.addEventListener('click', e => {
   const tab = e.target.closest('[data-tab]');
   if (tab){
     document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b === tab));
-    ['sim','how','ev','s2'].forEach(n => $('tab-' + n).hidden = n !== tab.dataset.tab);
+    ['sim','jira','how','ev','s2'].forEach(n => $('tab-' + n).hidden = n !== tab.dataset.tab);
   }
 });
 $('undo').onclick = () => { if (!history.length) return; state = history.pop(); $('undo').disabled = !history.length; syncInputs(); update(); };
 $('reset').onclick = () => loadPreset($('preset').value);
 function loadPreset(id){
   const p = M.presets.find(x => x.id === id);
-  base = {...p.values}; state = {...p.values}; history = []; $('undo').disabled = true;
+  if (!p) return;   // "_jira" is not a preset: the import fills the state itself
+  base = {...p.values}; state = {...p.values}; history = []; source = {}; $('undo').disabled = true;
   $('presetNote').textContent = p.note;
   $('actual').textContent = p.actual ? 'Label in the dataset: ' + p.actual : '';
   buildInputs(); update();
@@ -378,6 +453,99 @@ function loadPreset(id){
 $('preset').innerHTML = M.presets.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
 $('preset').onchange = e => loadPreset(e.target.value);
 loadPreset(M.presets[0].id);
+
+// ---------- import from Jira ----------
+let imported = null;
+const stat = (v, l) => `<div class="stat"><b>${esc(v)}</b><span class="note">${esc(l)}</span></div>`;
+
+function burndownSVG(b){
+  const W = 560, H = 190, L = 38, R = 12, T = 14, B = 28;
+  const x = d => L + (W - L - R) * (d / b.days);
+  const y = p => T + (H - T - B) * (1 - p / b.committed);
+  const actual = b.points.map(p => `${x(p.day).toFixed(1)},${y(p.left).toFixed(1)}`).join(' ');
+  const last = b.points[b.points.length - 1];
+  const idealNow = b.committed * (1 - last.day / b.days);
+  const behind = last.left > idealNow;
+  const ticks = [0, 0.5, 1].map(f => {
+    const v = b.committed * f;
+    return `<text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${Math.round(v)}</text>
+            <line x1="${L}" y1="${y(v).toFixed(1)}" x2="${W - R}" y2="${y(v).toFixed(1)}" stroke="currentColor" opacity=".12"/>`;
+  }).join('');
+  return `<svg class="bd" viewBox="0 0 ${W} ${H}" role="img" aria-label="Burndown for ${esc(b.sprint)}: ${last.left} of ${b.committed} story points still open on day ${last.day} of ${b.days}, against an ideal of ${idealNow.toFixed(0)}.">
+    ${ticks}
+    <line x1="${L}" y1="${y(b.committed)}" x2="${x(b.days)}" y2="${y(0)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="2"/>
+    <polyline points="${actual}" fill="none" stroke="${behind ? 'var(--crit)' : 'var(--low)'}" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="${x(last.day).toFixed(1)}" cy="${y(last.left).toFixed(1)}" r="4" fill="${behind ? 'var(--crit)' : 'var(--low)'}"/>
+    <text x="${L}" y="${H - 8}" font-size="11" fill="currentColor" opacity=".6">sprint start</text>
+    <text x="${W - R}" y="${H - 8}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">day ${b.days}</text>
+    <text x="${(x(last.day) + 8).toFixed(1)}" y="${(y(last.left) - 8).toFixed(1)}" font-size="12" font-weight="600" fill="${behind ? 'var(--crit)' : 'var(--low)'}">${last.left} left</text>
+  </svg>
+  <p class="note" style="margin-top:6px">Dashed line: the ideal burndown. Solid line: story points still open, from the resolved dates in your export. ${behind ? `The sprint is <b>${(last.left - idealNow).toFixed(0)} points behind</b> the ideal line.` : 'The sprint is on or ahead of the line.'}</p>`;
+}
+
+function showImport(res){
+  imported = res;
+  const s = res.summary;
+  $('jstats').innerHTML = stat(s.issues, 'issues') + stat(s.sprints, 'sprints') + stat(s.people, 'people')
+    + stat(s.points, 'story points') + stat(Math.round(100*s.done/s.issues) + '%', 'done')
+    + stat(s.overdue, 'overdue and open') + (s.current ? stat(s.current.replace(/^.*?(\S+\s*\d+)$/, '$1'), 'current sprint') : '');
+  $('bdPanel').hidden = !res.burndown;
+  if (res.burndown){
+    $('bdNote').textContent = res.burndown.sprint + ' · ' + res.burndown.committed + ' story points committed over ' + res.burndown.days + ' days';
+    $('bd').innerHTML = burndownSVG(res.burndown);
+  }
+  $('jrows').innerHTML = res.factors.map(f => {
+    const meta = M.factor_meta[f.factor];
+    return `<tr>
+      <td><b>${esc(meta.label)}</b>${meta.risk_topic ? `<br><span class="note">${esc(meta.risk_topic)}</span>` : ''}</td>
+      <td style="white-space:nowrap"><b>${esc(fmt(f.factor, f.value))}</b><span class="src ${f.confidence === 'good' ? 'jira' : 'est'}">${f.confidence === 'good' ? 'Jira' : 'estimate'}</span></td>
+      <td><span class="ev">${esc(f.rule)}</span><br><span class="ev"><b>From your file:</b> ${esc(f.evidence)}</span>${f.capped ? `<br><span class="cap">⚠ ${esc(f.capped)}</span>` : ''}</td>
+    </tr>`;
+  }).join('');
+  $('jres').hidden = false;
+  $('jerr').hidden = true;
+}
+
+function readCSV(text){
+  try { showImport(window.JiraImport.derive(text, M)); }
+  catch (err){ $('jerr').textContent = 'Could not read that file: ' + err.message; $('jerr').hidden = false; $('jres').hidden = true; }
+}
+$('pick').onclick = () => $('file').click();
+$('file').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(readCSV); };
+$('demo').onclick = () => fetch('sample-jira-export.csv').then(r => {
+  if (!r.ok) throw new Error('the sample file was not found next to this page');
+  return r.text();
+}).then(readCSV).catch(err => { $('jerr').textContent = 'Could not load the sample: ' + err.message; $('jerr').hidden = false; });
+
+const drop = $('drop');
+['dragenter','dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) f.text().then(readCSV); });
+
+$('apply').onclick = () => {
+  if (!imported) return;
+  history.push({...state}); $('undo').disabled = false;
+  source = {};
+  // Jira cannot tell us about budget, sponsorship, contract type and so on, so the
+  // factors it does not supply start from the typical project rather than from
+  // whichever preset happened to be loaded.
+  const typical = M.presets.find(p => p.id === 'typical') || M.presets[0];
+  state = {...typical.values};
+  imported.factors.forEach(f => { state[f.factor] = f.value; source[f.factor] = f.confidence; });
+  base = {...state};
+  if (!$('preset').querySelector('option[value="_jira"]'))
+    $('preset').insertAdjacentHTML('afterbegin', '<option value="_jira">Imported from Jira</option>');
+  $('preset').value = '_jira';
+  $('presetNote').textContent = 'Imported from a Jira export: ' + imported.summary.issues + ' issues, '
+    + imported.summary.sprints + ' sprints. ' + imported.factors.length
+    + ' factors are measured from the file (badged below); the other '
+    + (M.factors.length - imported.factors.length)
+    + ' start at the typical project, so set the ones you know.';
+  $('actual').textContent = '';
+  buildInputs(); update();
+  document.querySelector('[data-tab="sim"]').click();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+};
 
 // ---------- evidence tab ----------
 const E = M.evidence, S = E.summary;

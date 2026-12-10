@@ -55,6 +55,23 @@ For any project it shows:
 
 The other tabs show the Stage 1 evidence and the Stage 2 plan. The predictions describe associations in simulated data, not causes.
 
+### Reading a project from Jira
+
+The **Import from Jira** tab takes a Jira CSV export (**Export → Export Excel CSV (all fields)**) and measures 17 of the 48 factors from it, in the browser; nothing is uploaded. It also draws the current sprint's burndown.
+
+| Derived from | Factors |
+|---|---|
+| Sprint burndown against the ideal line | Schedule pressure |
+| Sprint churn: carry-over plus issues created after their sprint started | Requirement stability |
+| Assignee activity in the last 45 days | Team size, team turnover |
+| Story points committed vs finished in closed sprints | Previous delivery success rate |
+| Issue links to other Jira projects | External dependencies, cross-functional dependencies |
+| Labels, issue types, priorities, comments, dates | Technical debt, incident history, communication frequency, priority, phase, timeline, methodology |
+
+Each row on screen states its rule and the evidence behind it, and is badged **Jira** (counted directly) or **estimate** (a threshold was applied). [dashboard/sample-jira-export.csv](dashboard/sample-jira-export.csv), written by [make_sample_jira_export.py](analysis/make_sample_jira_export.py), lets the tab be demonstrated without a Jira account.
+
+**Three limits are stated on the page.** Jira supplies roughly 20 of the 48 factors; about 17 are typed once by the manager and about 11 still need judgement. The thresholds that turn, say, a 23% sprint-churn rate into "Volatile" are assumptions, not calibrated values, because the simulated training data never defined them: calibrating them against practitioner judgement is Stage 2 work. Values outside the training range are capped and flagged on screen.
+
 ## Repository layout
 
 ```
@@ -65,11 +82,14 @@ analysis/
                                    results by method, transfer to non-IT projects
   stage2_practitioner_analysis.py  survey screening, reliability, agreement, H2, action grid
   export_dashboard_model.py        trains the final model and writes dashboard/model.js
+  make_sample_jira_export.py       writes the sample Jira export used by the import demo
   stage1_results.json              all Stage 1 results
   stage1_refinement_results.json   all refinement results
 dashboard/
   index.html                       the interactive tool (runs in the browser)
   model.js                         generated model and results
+  jira-import.js                   reads a Jira CSV export and derives the factors
+  sample-jira-export.csv           generated sample export for the import demo
 data/
   project_risk_raw_dataset.csv     Kaggle "Project management Risk Raw" (CDLA-Permissive-1.0)
 manuscript/main.tex                IEEE manuscript (Deliverable 2), compiled on Overleaf
