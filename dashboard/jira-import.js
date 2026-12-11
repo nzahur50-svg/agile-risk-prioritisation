@@ -70,6 +70,7 @@ function parseDate(s) {
 /* --------------------------------------------------------------- field --- */
 const FIELD = {
   key:      ['Issue key', 'Key', 'Issue id'],
+  summary:  ['Summary', 'Title'],
   type:     ['Issue Type', 'Issue type', 'Type'],
   status:   ['Status'],
   category: ['Status Category', 'Status category'],
@@ -99,6 +100,7 @@ function normalise(raw) {
     const status = pick(r, 'status'), cat = pick(r, 'category');
     return {
       key: pick(r, 'key'),
+      summary: pick(r, 'summary') || pick(r, 'key'),
       type: pick(r, 'type'),
       status, done: DONE.test(cat) || DONE.test(status),
       blockedFlag: /block/i.test(status),
@@ -183,7 +185,15 @@ function derive(csvText, model) {
 
   // `raw` is the value measured from Jira before clamping, so the table can say
   // honestly when a project is outside anything the model was trained on.
-  const add = (factor, value, rule, evidence, confidence, raw) => {
+  const churnLate = new Set();
+  const MAX_EV = 40;   // keep the evidence list readable
+  // Keep the full count even though only the first MAX_EV issues are listed.
+  const withTotal = (list, note) => { const r = refs(list, note); r._total = list.length; return r; };
+  const refs = (list, note) => list.slice(0, MAX_EV).map(i => ({
+    key: i.key, summary: i.summary, done: i.done,
+    note: typeof note === 'function' ? note(i) : note,
+  }));
+  const add = (factor, value, rule, evidence, confidence, raw, issues) => {
     if (value === null || value === undefined || (typeof value === 'number' && !isFinite(value))) return;
     let capped = null;
     const mm = raw !== undefined && typeof value === 'number' ? num(factor) : null;
@@ -193,7 +203,9 @@ function derive(csvText, model) {
                round(m.min, m.decimals) + '–' + round(m.max, m.decimals) +
                ' range of the training projects, so it is capped';
     }
-    out.push({ factor, value, rule, evidence, confidence: confidence || 'good', capped });
+    out.push({ factor, value, rule, evidence, confidence: confidence || 'good', capped,
+               issues: issues && issues.length ? issues : null,
+               issueTotal: issues ? issues._total || issues.length : 0 });
   };
 
   /* 1. Methodology ------------------------------------------------------- */
@@ -220,7 +232,9 @@ function derive(csvText, model) {
     add('Team_Turnover_Rate', round(clamp(gone.length / allNames.size, m.min, m.max), 2),
         'People who worked on 2+ issues but have had no activity for ' + ACTIVE_DAYS + ' days, as a share of everyone seen.',
         gone.length ? gone.length + ' of ' + allNames.size + ' left: ' + gone.join(', ') : 'nobody has gone quiet',
-        gone.length ? 'estimate' : 'good', gone.length / allNames.size);
+        gone.length ? 'estimate' : 'good', gone.length / allNames.size,
+        withTotal(issues.filter(i => gone.includes(i.assignee)).sort((x, y) => x.done - y.done), i =>
+          'was ' + i.assignee + (i.done ? ', finished' : ', still open')));
   }
 
   /* 4. Timeline and start ------------------------------------------------ */
@@ -272,7 +286,9 @@ function derive(csvText, model) {
       add('Schedule_Pressure', round(atPercentile(m, behind / 0.3), 2),
           'Current sprint: how far the burndown sits above the ideal line, placed on the training data\'s own scale.',
           remaining + ' of ' + committed + ' points left with ' + pctTxt(elapsed) + ' of the sprint gone (ideal: ' + ideal.toFixed(0) + ')',
-          'estimate');
+          'estimate', undefined,
+          withTotal(cur.filter(i => !i.done).sort((a, b) => b.points - a.points),
+                    i => i.points + (i.points === 1 ? ' point, ' : ' points, ') + (i.status || 'open')));
       // points for the chart
       const pts = [];
       for (let d = 0; d <= sLen; d++) {
@@ -293,7 +309,10 @@ function derive(csvText, model) {
       const m = num('Change_Request_Frequency');
       add('Change_Request_Frequency', round(clamp(after / (monthsIn - 1), m.min, m.max), 2),
           'Issues created after the project\'s first month, per month since.',
-          after + ' issues over ' + (monthsIn - 1).toFixed(1) + ' months', 'good', after / (monthsIn - 1));
+          after + ' issues over ' + (monthsIn - 1).toFixed(1) + ' months', 'good', after / (monthsIn - 1),
+          withTotal(issues.filter(i => i.created && (i.created - start) / DAY > 30)
+                          .sort((a, b) => b.created - a.created),
+                    i => 'raised ' + i.created.toDateString().slice(4)));
     }
   }
 
@@ -304,7 +323,7 @@ function derive(csvText, model) {
     order.forEach(s => {
       const st = sprintStart(issues, s); if (!st) return;
       issues.filter(i => i.sprints.includes(s)).forEach(i => {
-        counted++; if (i.created && i.created > st) lateAdds++;
+        counted++; if (i.created && i.created > st) { lateAdds++; churnLate.add(i.key); }
       });
     });
     const late = counted ? lateAdds / counted : 0;
@@ -312,7 +331,9 @@ function derive(csvText, model) {
     add('Requirement_Stability', churn < 0.15 ? 'Stable' : churn < 0.30 ? 'Moderate' : 'Volatile',
         'Sprint churn = average of (issues carried into another sprint) and (issues created after their sprint started). Under 15% Stable, under 30% Moderate, else Volatile.',
         'churn ' + pctTxt(churn) + ' (' + pctTxt(spill) + ' carried over, ' + pctTxt(late) + ' added mid-sprint)',
-        'estimate');
+        'estimate', undefined,
+        withTotal(sprinted.filter(i => i.sprints.length > 1 || churnLate.has(i.key)).sort((x, y) => x.done - y.done), i =>
+          i.sprints.length > 1 ? 'carried through ' + i.sprints.length + ' sprints' : 'added after its sprint started'));
   }
 
   /* 10. External dependencies ------------------------------------------- */
@@ -328,7 +349,9 @@ function derive(csvText, model) {
     const m = num('External_Dependencies_Count');
     add('External_Dependencies_Count', round(clamp(blockers.size, m.min, m.max), 0),
         'Distinct blocking issues that belong to another Jira project.',
-        blockers.size ? [...blockers].join(', ') : 'none outside ' + Object.keys(myKeys).join('/'), 'good', blockers.size);
+        blockers.size ? [...blockers].join(', ') : 'none outside ' + Object.keys(myKeys).join('/'), 'good', blockers.size,
+        withTotal(issues.filter(i => i.blockedBy.length || i.blockedFlag), i =>
+          i.blockedBy.length ? 'blocked by ' + i.blockedBy.join(', ') : 'status is ' + i.status));
   }
 
   /* 11. Cross-functional dependencies ------------------------------------ */
@@ -338,7 +361,8 @@ function derive(csvText, model) {
     const m = num('Cross_Functional_Dependencies');
     add('Cross_Functional_Dependencies', round(clamp(comps.size, m.min, m.max), 0),
         'Distinct components involved in blocked or blocking issues.',
-        comps.size ? [...comps].join(', ') : 'no components set', 'estimate', comps.size);
+        comps.size ? [...comps].join(', ') : 'no components set', 'estimate', comps.size,
+        withTotal(linked, i => i.components.join(', ') || 'no component set'));
   }
 
   /* 12. Technical debt --------------------------------------------------- */
@@ -347,7 +371,10 @@ function derive(csvText, model) {
     const m = num('Technical_Debt_Level');
     add('Technical_Debt_Level', round(clamp(debt / issues.length, m.min, m.max), 2),
         'Share of issues labelled tech-debt, debt, refactor, legacy or cleanup.',
-        debt + ' of ' + issues.length + ' issues', 'good', debt / issues.length);
+        debt + ' of ' + issues.length + ' issues', 'good', debt / issues.length,
+        withTotal(issues.filter(i => i.labels.some(l => DEBT.test(l)))
+                        .sort((a, b) => a.done - b.done),
+                  i => i.labels.join(', ') + (i.done ? '' : ', still open')));
   }
 
   /* 13. Past delivery ---------------------------------------------------- */
@@ -361,7 +388,9 @@ function derive(csvText, model) {
       const m = num('Previous_Delivery_Success_Rate');
       add('Previous_Delivery_Success_Rate', round(clamp(dn / cm, m.min, m.max), 2),
           'Story points finished divided by points committed, over all completed sprints.',
-          dn + ' of ' + cm + ' points across ' + closedSprints.length + ' sprints', 'good', dn / cm);
+          dn + ' of ' + cm + ' points across ' + closedSprints.length + ' sprints', 'good', dn / cm,
+          withTotal(issues.filter(i => !i.done && i.sprints.some(sp => closedSprints.includes(sp))),
+                    i => i.points + (i.points === 1 ? ' point' : ' points') + ' committed in ' + i.sprints.join(', ') + ' and not finished'));
     }
   }
 
@@ -372,7 +401,9 @@ function derive(csvText, model) {
     const m = num('Historical_Risk_Incidents');
     add('Historical_Risk_Incidents', round(clamp(bad, m.min, m.max), 0),
         'Bug or incident issues raised at High priority or above.',
-        bad + ' of ' + bugs.length + ' bugs were high priority', 'good', bad);
+        bad + ' of ' + bugs.length + ' bugs were high priority', 'good', bad,
+        withTotal(bugs.filter(i => /highest|high|critical|blocker/i.test(i.priority)).sort((x, y) => x.done - y.done),
+                  i => i.priority + ' priority, ' + (i.done ? 'fixed' : 'still open')));
   }
 
   /* 15. Communication ----------------------------------------------------- */
@@ -381,7 +412,9 @@ function derive(csvText, model) {
     const m = num('Communication_Frequency');
     add('Communication_Frequency', round(clamp(comments / issues.length, m.min, m.max), 2),
         'Comments per issue.',
-        comments + ' comments on ' + issues.length + ' issues', 'estimate', comments / issues.length);
+        comments + ' comments on ' + issues.length + ' issues', 'estimate', comments / issues.length,
+        withTotal(issues.filter(i => i.comments).sort((a, b) => b.comments - a.comments),
+                  i => i.comments + (i.comments === 1 ? ' comment' : ' comments')));
   }
 
   /* 16. Priority ---------------------------------------------------------- */

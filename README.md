@@ -70,6 +70,14 @@ The **Import from Jira** tab takes a Jira CSV export (**Export → Export Excel 
 
 Each row on screen states its rule and the evidence behind it, and is badged **Jira** (counted directly) or **estimate** (a threshold was applied). [dashboard/sample-jira-export.csv](dashboard/sample-jira-export.csv), written by [make_sample_jira_export.py](analysis/make_sample_jira_export.py), lets the tab be demonstrated without a Jira account.
 
+### Tracing a risk back to real work
+
+With a project imported, a panel under the action plan — **Where these risks show up in your Jira** — lists each measured risk and opens to the issues that produced it: the issues that churned between sprints, the work held by people who have left, the open issues keeping the current sprint's burndown above the ideal line, the issues blocked by another team. Published risks are listed first, and a risk that is also a step in the action plan is tagged with its step number.
+
+This answers a known weakness of risk-prediction models, namely that a project-level score is not actionable, without inventing per-issue risk the model cannot produce.
+
+A critical-path view was considered and rejected: it needs a dependency network inside the project, and agile exports rarely have one (in the sample, 3 of 76 issues carry a blocking link and none points at another issue in the same project), while the model is project-level and cannot score an individual task.
+
 **Three limits are stated on the page.** Jira supplies roughly 20 of the 48 factors; about 17 are typed once by the manager and about 11 still need judgement. The thresholds that turn, say, a 23% sprint-churn rate into "Volatile" are assumptions, not calibrated values, because the simulated training data never defined them: calibrating them against practitioner judgement is Stage 2 work. Values outside the training range are capped and flagged on screen.
 
 ## Repository layout

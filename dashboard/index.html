@@ -94,6 +94,11 @@ h2{font-size:24px;margin:0 0 8px}
 .stat b{display:block;font:700 19px "Inter Tight";letter-spacing:-.02em}
 .bd{width:100%;height:auto;max-width:560px}
 .ev{font-size:12.5px;color:var(--mute)}
+.evd{margin-top:6px}
+.evd summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--acc)}
+.evd ul{margin:6px 0 0;padding-left:16px;font-size:12.5px;color:var(--mute);max-height:230px;overflow:auto}
+.evd li{margin:3px 0}
+.evd b{color:var(--ink);font-weight:600}
 .cap{font-size:12.5px;color:var(--coral)}
 </style>
 
@@ -147,6 +152,12 @@ h2{font-size:24px;margin:0 0 8px}
           <tbody id="recs"></tbody>
         </table></div>
         <p class="note" id="norecs" hidden>No change to the 22 risk factors lowers the risk any further: this project is already in good shape on them.</p>
+      </div>
+
+      <div class="panel" id="tracePanel" hidden>
+        <h2>Where these risks show up in your Jira</h2>
+        <p class="note" style="margin-top:-4px">Each reading below was measured from your export. Open one to see the issues that produced it, so a risk on the list points at real work rather than a score. Issues are named exactly as they are in Jira.</p>
+        <div id="trace"></div>
       </div>
 
       <div class="panel">
@@ -394,6 +405,16 @@ document.addEventListener('change', e => {
   setValue(c, e.target.value);
 });
 
+// Jira issues behind each imported factor, kept so the action plan can show them.
+let evidence = {};
+function evHTML(c, where){
+  const e = evidence[c];
+  if (!e || !e.issues) return '';
+  const more = e.total > e.issues.length ? ` <span class="note">(first ${e.issues.length} of ${e.total})</span>` : '';
+  return `<details class="evd"><summary>${e.total} issue${e.total === 1 ? '' : 's'} in your Jira${where || ''}</summary>
+    <ul>${e.issues.map(i => `<li><b>${esc(i.key)}</b> ${esc(i.summary)} — ${esc(i.note)}</li>`).join('')}</ul>${more}</details>`;
+}
+
 function update(){
   const p = probs(state), k = p.indexOf(Math.max(...p));
   $('level').textContent = LV[k]; $('level').style.color = COL[k];
@@ -410,7 +431,7 @@ function update(){
   $('recs').innerHTML = steps.map((r, i) => {
     const meta = M.factor_meta[r.c], q = QUAD[quad(r.c, i < 5)];
     return `<tr><td class="n">${i+1}</td>
-      <td><b>${esc(meta.risk_topic)}</b><br><span class="note">${esc(meta.label)} · item ${meta.risk_items.join(', ')} · ${esc(meta.quadrant_name)}</span></td>
+      <td><b>${esc(meta.risk_topic)}</b><br><span class="note">${esc(meta.label)} · item ${meta.risk_items.join(', ')} · ${esc(meta.quadrant_name)}</span>${evHTML(r.c, ' show this')}</td>
       <td data-l="Change">${esc(fmt(r.c, r.from))} → <b>${esc(fmt(r.c, r.target))}</b></td>
       <td class="n" data-l="Alone">−${(100*r.alone).toFixed(1)}</td>
       <td style="min-width:130px" data-l="Chance after"><div class="row" style="flex-wrap:nowrap;gap:6px;display:inline-flex;width:70%"><div class="bar" style="width:${(70*r.after).toFixed(1)}%;background:${COL[r.after >= .5 ? 3 : r.after >= .25 ? 2 : 1]}"></div><span class="n">${pct(r.after)}</span></div></td>
@@ -423,6 +444,24 @@ function update(){
     const list = groups[g].sort((a,b) => (inPlan.has(b) - inPlan.has(a)));
     $('q-' + g).innerHTML = list.length ? list.map(c => `<span class="chip" title="${esc(M.factor_meta[c].label)}"${inPlan.has(c) ? ' style="font-weight:600;border-color:currentColor"' : ''}>${inPlan.has(c) ? (steps.findIndex(s => s.c === c) + 1) + '. ' : ''}${esc(M.factor_meta[c].risk_topic)}</span>`).join('') : '<span class="note">none</span>';
   });
+  const traced = M.factors.filter(c => evidence[c]);
+  $('tracePanel').hidden = !traced.length;
+  if (traced.length){
+    const rank = c => (M.factor_meta[c].risk_items ? 0 : 1);
+    $('trace').innerHTML = traced.sort((a, b) => rank(a) - rank(b) ||
+        M.factor_meta[a].importance_rank - M.factor_meta[b].importance_rank)
+      .map(c => {
+        const meta = M.factor_meta[c], inStep = steps.findIndex(s => s.c === c);
+        const tag = inStep >= 0 ? `<span class="tag t-act">step ${inStep + 1} of the plan</span>` : '';
+        return `<div style="padding:10px 0;border-bottom:1px solid var(--line)">
+          <div class="row" style="justify-content:space-between;gap:10px">
+            <div><b>${esc(meta.risk_topic || meta.label)}</b>${meta.risk_topic ? `<span class="note"> · ${esc(meta.label)}</span>` : '<span class="note"> · project context</span>'}</div>
+            <div style="white-space:nowrap"><b>${esc(fmt(c, state[c]))}</b><span class="src ${source[c] === 'good' ? 'jira' : 'est'}">${source[c] === 'good' ? 'Jira' : 'estimate'}</span> ${tag}</div>
+          </div>
+          ${evHTML(c)}
+        </div>`;
+      }).join('');
+  }
   window._steps = steps;
 }
 document.addEventListener('click', e => {
@@ -445,7 +484,7 @@ $('reset').onclick = () => loadPreset($('preset').value);
 function loadPreset(id){
   const p = M.presets.find(x => x.id === id);
   if (!p) return;   // "_jira" is not a preset: the import fills the state itself
-  base = {...p.values}; state = {...p.values}; history = []; source = {}; $('undo').disabled = true;
+  base = {...p.values}; state = {...p.values}; history = []; source = {}; evidence = {}; $('undo').disabled = true;
   $('presetNote').textContent = p.note;
   $('actual').textContent = p.actual ? 'Label in the dataset: ' + p.actual : '';
   buildInputs(); update();
@@ -483,6 +522,12 @@ function burndownSVG(b){
   <p class="note" style="margin-top:6px">Dashed line: the ideal burndown. Solid line: story points still open, from the resolved dates in your export. ${behind ? `The sprint is <b>${(last.left - idealNow).toFixed(0)} points behind</b> the ideal line.` : 'The sprint is on or ahead of the line.'}</p>`;
 }
 
+function evRow(f){
+  if (!f.issues) return '';
+  const more = f.issueTotal > f.issues.length ? ` <span class="note">(first ${f.issues.length} of ${f.issueTotal})</span>` : '';
+  return `<details class="evd"><summary>${f.issueTotal} issue${f.issueTotal === 1 ? '' : 's'} behind this</summary>
+    <ul>${f.issues.map(i => `<li><b>${esc(i.key)}</b> ${esc(i.summary)} — ${esc(i.note)}</li>`).join('')}</ul>${more}</details>`;
+}
 function showImport(res){
   imported = res;
   const s = res.summary;
@@ -499,7 +544,7 @@ function showImport(res){
     return `<tr>
       <td><b>${esc(meta.label)}</b>${meta.risk_topic ? `<br><span class="note">${esc(meta.risk_topic)}</span>` : ''}</td>
       <td style="white-space:nowrap"><b>${esc(fmt(f.factor, f.value))}</b><span class="src ${f.confidence === 'good' ? 'jira' : 'est'}">${f.confidence === 'good' ? 'Jira' : 'estimate'}</span></td>
-      <td><span class="ev">${esc(f.rule)}</span><br><span class="ev"><b>From your file:</b> ${esc(f.evidence)}</span>${f.capped ? `<br><span class="cap">⚠ ${esc(f.capped)}</span>` : ''}</td>
+      <td><span class="ev">${esc(f.rule)}</span><br><span class="ev"><b>From your file:</b> ${esc(f.evidence)}</span>${f.capped ? `<br><span class="cap">⚠ ${esc(f.capped)}</span>` : ''}${evRow(f)}</td>
     </tr>`;
   }).join('');
   $('jres').hidden = false;
@@ -531,7 +576,11 @@ $('apply').onclick = () => {
   // whichever preset happened to be loaded.
   const typical = M.presets.find(p => p.id === 'typical') || M.presets[0];
   state = {...typical.values};
-  imported.factors.forEach(f => { state[f.factor] = f.value; source[f.factor] = f.confidence; });
+  evidence = {};
+  imported.factors.forEach(f => {
+    state[f.factor] = f.value; source[f.factor] = f.confidence;
+    if (f.issues) evidence[f.factor] = { issues: f.issues, total: f.issueTotal };
+  });
   base = {...state};
   if (!$('preset').querySelector('option[value="_jira"]'))
     $('preset').insertAdjacentHTML('afterbegin', '<option value="_jira">Imported from Jira</option>');
