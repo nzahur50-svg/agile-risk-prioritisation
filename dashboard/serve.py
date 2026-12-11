@@ -2,7 +2,9 @@
 
     python3 dashboard/serve.py [port]
 
-Then open http://localhost:8766 — it redirects to the dashboard.
+It opens the dashboard in your browser by itself. Add "noopen" to stop it doing that.
+The window then stays busy: a server does not finish, so no prompt comes back until
+you stop it with Ctrl-C.
 
 Two notes on why this exists rather than a plain `python3 -m http.server`:
   * Browsers hold on to model.js and jira-import.js hard enough that a local edit
@@ -10,7 +12,7 @@ Two notes on why this exists rather than a plain `python3 -m http.server`:
   * It serves the whole project folder, not just dashboard/, so the Browse the data
     tab can read data/project_risk_raw_dataset.csv.
 """
-import sys, os, http.server
+import sys, os, http.server, threading, webbrowser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)          # the project folder
@@ -30,7 +32,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
 
-port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+args = sys.argv[1:]
+port = next((int(a) for a in args if a.isdigit()), 8765)
 os.chdir(ROOT)
-print(f"dashboard on http://localhost:{port}")
-http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+url = f"http://localhost:{port}/dashboard/"
+print(f"dashboard on {url}")
+print("opening it in your browser; this window keeps the server running, so it will")
+print("not come back to a prompt. Press Ctrl-C (or the bin icon) to stop it.")
+
+# Open the browser a moment after the server starts accepting connections.
+# Pass "noopen" as the second argument to skip it.
+if "noopen" not in args:
+    threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+
+try:
+    http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+except KeyboardInterrupt:
+    print("\nserver stopped")
