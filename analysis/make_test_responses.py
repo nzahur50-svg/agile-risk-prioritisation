@@ -37,20 +37,30 @@ true_ctl = {i: (5.0 if 9 <= i <= 46 else 3.2) + rng.uniform(-0.6, 0.6) for i in 
 def rate(mu):
     return max(1, min(7, round(rng.gauss(mu, 1.1))))
 
+# The background questions of Part B, adopted from Garcia et al. (2024), Questions 2-10.
+# The option lists here are stand-ins so the test export has the right shape; the real form
+# takes both wording and options from that paper.
 PROFILE = {
-    'Your main role on agile projects': ['Project manager / delivery manager', 'Scrum master',
-                                         'Product owner / business analyst', 'Developer', 'Tester / QA'],
-    'Years of experience on IT projects': ['Under 2', '2-5', '6-10', 'More than 10'],
-    'Agile method used most often': ['Scrum', 'Kanban', 'Scrumban', 'SAFe or another scaled framework'],
-    'Typical team size': ['Under 5', '5-9', '10-20', 'Over 20'],
-    'Industry': ['Software / IT services', 'Banking or finance', 'Telecom',
-                 'Government or public sector', 'Healthcare'],
+    'Your role on agile projects': ['Project or delivery manager', 'Scrum master',
+                                    'Product owner', 'Developer', 'Tester'],
+    'Years in software development': ['Under 2', '2-5', '6-10', 'More than 10'],
+    'Organisation size': ['Under 50', '50-249', '250-999', '1000 or more'],
+    'Application domain': ['Software / IT services', 'Banking or finance', 'Telecom',
+                           'Government', 'Healthcare'],
+    'Agile methods used': ['Scrum', 'Kanban', 'Scrumban', 'SAFe or another scaled framework'],
+    'Ceremonies in which risks are managed': ['Planning', 'Daily stand-up', 'Review',
+                                              'Retrospective', 'None of these'],
+    'Is risk management used, even informally': ['Yes', 'No'],
+    'Are agile methods sufficient for risk management': ['Yes', 'No', 'Partly'],
+    'Risk management processes carried out': ['Identification', 'Analysis', 'Response planning',
+                                              'Monitoring', 'None of these'],
 }
+COMMENT = 'Is there a risk that matters on your agile projects that the list above missed?'
 
 headers = ['Timestamp'] + list(PROFILE) + \
     [f'Importance [{i}. risk item {i}]' for i in ITEMS] + \
-    ['Importance [Attention check: please choose 4 for this row.]'] + \
-    [f'Control [{i}. risk item {i}]' for i in ITEMS]
+    ['Importance [Attention check: please select 4 for this row.]'] + \
+    [f'Control [{i}. risk item {i}]' for i in ITEMS] + [COMMENT]
 
 rows = []
 for r in range(N):
@@ -60,10 +70,11 @@ for r in range(N):
     for i in ITEMS:
         row[f'Importance [{i}. risk item {i}]'] = rate(true_imp[i])
         row[f'Control [{i}. risk item {i}]'] = rate(true_ctl[i])
-    row['Importance [Attention check: please choose 4 for this row.]'] = 4
+    row['Importance [Attention check: please select 4 for this row.]'] = 4
+    row[COMMENT] = '' if r % 4 else 'free-text answer, not analysed statistically'
     # A few responses that the screening rules must catch.
     if r == 3:                                            # fails the attention check
-        row['Importance [Attention check: please choose 4 for this row.]'] = 6
+        row['Importance [Attention check: please select 4 for this row.]'] = 6
     if r == 7:                                            # straight-lines everything
         for i in ITEMS:
             row[f'Importance [{i}. risk item {i}]'] = 5

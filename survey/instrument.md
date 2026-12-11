@@ -1,130 +1,150 @@
 # Stage 2 survey instrument
 
-This is the form to build and send out. Everything the analysis script needs is
-fixed here: the items, the two rating scales, the attention check and, most
-importantly, the exact shape of the column headers in the export.
+The form to build, written so that what Google Forms exports is exactly what
+`analysis/stage2_practitioner_analysis.py` expects. It follows the manuscript's
+method section and appendix; where the two ever disagree, **the manuscript is
+right and this file is the one to correct.**
 
-**The instrument is adopted, not newly developed.** The items are the 53 software
-project risk factors of Wallace and Keil (2004, *Communications of the ACM* 47(4),
-68–73), numbered 1–53 in the order of their published table. The two rating
-dimensions, importance and control, are from Keil, Cule, Lyytinen and Schmidt
-(1998, *Communications of the ACM* 41(11), 76–83). The 1–7 scale is the one used
-in the source. Say exactly this in the manuscript's method section: adopting a
-published instrument is a strength, and it is why no pilot validation of the
-items themselves is required.
+**The instrument is adopted, not newly developed.** Items: the 53 software
+project risk factors of Wallace and Keil (2004, *Communications of the ACM*
+47(4), 68–73), used verbatim and numbered 1–53 in the order of their published
+table. Rating dimensions: perceived importance and perceived level of control,
+from Keil, Cule, Lyytinen and Schmidt (1998, *Communications of the ACM* 41(11),
+76–83). Background questions: adopted from Garcia et al. (2024), Questions 2–10,
+so the sample can be compared with their 273 Brazilian respondents. Adopting
+published instruments is why no separate expert validation of the items is
+needed — and why **no item may be reworded**.
 
-> **Before you build the form:** the wording of each item must be copied from
-> Table 1 of Wallace and Keil (2004), which you can reach through the library.
-> The third column below gives the project's own short paraphrase of each item
-> the crosswalk uses — those are labels for your own reference, **not** the
-> published wording, and they must not go into the form in place of it. Items
-> marked *(take the published wording)* are not in the crosswalk, so the project
-> has no paraphrase for them; they still have to be in the form, because the
-> instrument is used whole.
+> **Two things must be copied from the source papers, not written here.** The
+> wording of the 53 items (Wallace and Keil, Table 1) and the wording and answer
+> options of the background questions (Garcia et al., Questions 2–10). Both are
+> reachable through the library. The short labels in the item table below are
+> this project's own paraphrases, used in the crosswalk — they are reference
+> labels, **not** the published wording, and must not go into the form.
 
 ---
 
-## Page 1 — Information and consent
+## Part A — Consent and eligibility
 
 > **Prioritising risks in agile IT projects**
 >
 > You are invited to take part in a short academic survey run by Naima Zahur, MS
 > Project Management student (roll number 2530-6002), as part of a master's
-> research project. It asks for your professional judgement about risks in agile
-> IT projects.
+> research project at [INSTITUTION TO BE FILLED IN].
 >
-> **Who it is for.** Anyone who has worked on at least one agile IT project — as
-> a project manager, scrum master, product owner, developer, tester, analyst or
-> in any other role on the team.
->
-> **What it involves.** Rating 53 well-known project risks twice: once for how
-> important you think each is, once for how much control a project team has over
+> **What it involves.** Rating 53 well-known software project risks twice: once
+> for how important each is, once for how much control a project team has over
 > it. It takes about 12 to 15 minutes. There are no right answers; your
-> experience is the point.
+> professional judgement is the point.
 >
 > **Your data.** Responses are anonymous. No name, employer or email address is
-> collected or asked for. Results are reported only as group figures and
-> summaries, never as an individual response. The anonymous responses are kept
-> until the degree is awarded and are used only for this research.
+> collected. Results are reported only as group figures, never as an individual
+> response, and are kept until the degree is awarded.
 >
 > **Taking part is voluntary.** You may close the form at any point and nothing
-> is recorded. Once you submit, the response cannot be withdrawn, because it is
+> is recorded. Once submitted, a response cannot be withdrawn, because it is
 > anonymous and cannot be traced back to you.
 >
 > **Questions?** Contact the researcher or the supervising faculty member at
-> [INSTITUTION TO BE FILLED IN].
+> [CONTACT TO BE FILLED IN].
 >
 > ☐ I have read the above and agree to take part. *(required)*
 
----
+Then the two eligibility questions from the manuscript, both required:
 
-## Page 2 — About you
+1. In the last two years, have you worked on an IT project that used Agile,
+   Scrum or Kanban? *(Yes / No)*
+2. Do you have at least two years of experience in agile teams? *(Yes / No)*
 
-These answers describe the sample in the paper and are reported as counts only.
-The analysis script treats every column that is not a rating or the attention
-check as a profile column, so keep this page short.
+In Google Forms, use **Go to section based on answer** so that a "No" to either
+goes to a closing page thanking the person and ending the form. Screening at the
+start is what lets the paper say the sample meets the stated criteria.
 
-| Question | Type | Options |
-| --- | --- | --- |
-| Your main role on agile projects | multiple choice, one | Project manager / delivery manager · Scrum master · Product owner / business analyst · Developer · Tester / QA · Architect · Other |
-| Years of experience on IT projects | multiple choice, one | Under 2 · 2–5 · 6–10 · More than 10 |
-| Agile method used most often | multiple choice, one | Scrum · Kanban · Scrumban · SAFe or another scaled framework · Mixed / other |
-| Typical team size | multiple choice, one | Under 5 · 5–9 · 10–20 · Over 20 |
-| Industry | multiple choice, one | Software / IT services · Banking or finance · Telecom · Government or public sector · Healthcare · Other |
+## Part B — Background (Garcia et al. 2024, Questions 2–10)
 
-Do **not** ask for name, employer, email, or anything else that could identify a
-person. The consent text above promises that, and an identifiable response would
-also change what ethical approval the study needs.
+Nine questions, with the wording and answer options taken from that paper: role;
+years in software development; organisation size; application domain; agile
+methods used; ceremonies in which risks are managed; whether risk management is
+used, even informally; whether agile methods are considered sufficient for risk
+management; which risk management processes are carried out.
 
----
+Keep every one of them, even though the page is long: comparability with Garcia
+et al. is a stated contribution of the study, and it is lost if the questions are
+trimmed or reworded. The analysis script treats every column that is not a rating
+and not the attention check as a profile column and reports counts for each.
 
-## Page 3 — Importance
+## Part C — The 53 risk items, rated twice
 
-Instruction text to put at the top of the page:
+Instructions at the top of the importance page:
 
-> For each risk below, how **important** is it to the success of an agile IT
-> project, in your experience? 1 = not important at all, 7 = extremely important.
+> Answer with reference to the agile IT projects you have worked on in the last
+> two years. Where an item says "project manager", read it as "the agile team,
+> including the Scrum Master and product owner".
+>
+> For each risk, how **important** is it? Importance combines how likely the risk
+> is to occur and how serious it would be if it did. 1 = very low, 7 = very high.
 > Choose "Don't know" if you have no basis to judge.
 
-Build this as a **grid** question (Google Forms: "Multiple choice grid"):
+And on the control page:
 
-- **Question title:** `Importance`
-- **Columns:** `1`, `2`, `3`, `4`, `5`, `6`, `7`, `Don't know`
-- **Rows:** the 53 items, each row beginning with its number and a full stop, for
-  example `12. <published wording of item 12>`
+> For each of the same risks, how much **control** does the team have over it —
+> that is, how far could the team's own actions prevent the risk from occurring?
+> 1 = very low, 7 = very high. Choose "Don't know" if you have no basis to judge.
 
-Google Forms exports a grid as one column per row, headed `Importance [12. ...]`.
-That is exactly what the analysis script looks for: the word *Importance* and a
-number between 1 and 53. Keep both or the script will stop and tell you which
-items it could not find.
+Build each as a **multiple choice grid**:
 
-## Page 4 — Control
+| | Importance grid | Control grid |
+| --- | --- | --- |
+| Question title | `Importance` | `Control` |
+| Columns | `1` … `7`, `Don't know` | `1` … `7`, `Don't know` |
+| Rows | the 53 items, each beginning `12. ` and then the published wording | the same 53 rows |
 
-> For each of the same risks, how much **control** does a project team usually
-> have over it? 1 = no control at all, 7 = complete control. Choose "Don't know"
-> if you have no basis to judge.
+Google Forms exports a grid as one column per row, headed `Importance [12. …]`.
+The script matches on the word *Importance* or *Control* plus a number 1–53, so
+**the number and full stop at the start of every row are not optional**. If one
+is missing the script stops and names the items it could not find.
 
-Same grid, with **question title `Control`** and the same 53 rows.
+### The attention check
 
-## The attention check
+One extra row inside the importance grid, about two-thirds of the way down:
 
-Add one extra row inside the Importance grid, placed roughly two-thirds of the
-way down the list:
+> `Attention check: please select 4 for this row.`
 
-> `Attention check: please choose 4 for this row.`
+Any answer other than 4 excludes that response. One check is enough.
 
-The script finds it by the word *attention* in the header and treats any answer
-other than 4 as a failed check, which excludes that response. One check is
-enough; more of them annoy practitioners and cost responses.
+### A note on item order
+
+The manuscript says item order is randomised per respondent. **Google Forms
+cannot do that inside a grid** — "shuffle question order" shuffles questions
+within a section, and a grid is a single question. There are two honest ways out,
+and the manuscript must match whichever you pick:
+
+- **Keep the grids** (recommended): items stay in the published order, which is
+  also the order the source paper reports them in. Amend the method to say so and
+  note order effects in the limitations. This is what the current manuscript text
+  now says.
+- **Randomise properly**: make each item its own question (106 of them) in
+  several sections with shuffle turned on. Each question title must still carry
+  the dimension and the number, e.g. `Importance — 12. <wording>`. It works, but
+  it makes the form much longer to build and noticeably slower to answer, which
+  costs responses.
+
+## Part D — Closing
+
+One optional open question: *"Is there a risk that matters on your agile projects
+that the list above missed?"* Free text, not analysed statistically; useful for
+the discussion section. It will appear in the script's `profile` output as a
+count of each distinct answer, which is harmless — read the answers themselves in
+the responses sheet.
 
 ---
 
 ## The 53 items
 
-Quadrants are the published a-priori grouping used in the analysis: items 1–8
-customer mandate, 9–18 scope and requirements, 19–46 execution, 47–53
-environment. The crosswalk column shows which dataset factor an item is matched
-to; it was fixed before any data collection and is what H2 is tested on.
+Published quadrants: items 1–8 customer mandate, 9–18 scope and requirements,
+19–46 execution, 47–53 environment. The crosswalk column shows which dataset
+factor an item is matched to; it was fixed before any data collection and is what
+H2 is tested on (manuscript Table II).
 
 | Item | Published quadrant | Project's short label (not the item wording) | Crosswalk factor |
 | --- | --- | --- | --- |
@@ -181,10 +201,11 @@ to; it was fixed before any data collection and is what H2 is tested on.
 | 51 | Environment | Management change or restructuring | `Organizational_Change_Frequency` |
 | 52 | Environment | Dependence on outside suppliers | `Vendor_Reliability_Score` |
 | 53 | Environment | Many external dependencies | `External_Dependencies_Count` |
-Thirty-one of the 53 items are matched to a dataset factor; the other 22 are
-asked but are not part of the H2 correlation, because the dataset has no
-equivalent factor. Say that plainly rather than quietly dropping them: asking the
-whole instrument is what makes the published reliability figures comparable.
+
+Thirty-one of the 53 items are matched to one of the 22 crosswalk factors; the
+other 22 items are asked but are not part of the H2 correlation, because the
+dataset has no equivalent factor. They stay in the form: asking the whole
+instrument is what makes the published reliability figures comparable.
 
 ---
 
@@ -192,34 +213,49 @@ whole instrument is what makes the published reliability figures comparable.
 
 | Requirement | Why |
 | --- | --- |
-| A column header containing `Importance` and the item number, for all 53 | the script maps headers to items; it stops if any is missing |
+| A header containing `Importance` and the item number, for all 53 | the script maps headers to items and stops if any is missing |
 | The same for `Control` | both dimensions are needed for the grid |
 | One header containing `attention` | screening |
 | Ratings starting with a digit 1–7 | `Don't know` and blanks are read as missing, which is intended |
-| Export as CSV | `File → Download → Comma-separated values` from the responses sheet |
-
-Then:
+| CSV export | `File → Download → Comma-separated values` from the responses sheet |
 
 ```bash
 python3 analysis/stage2_practitioner_analysis.py responses.csv
 ```
 
-It prints how many responses were received, how many were valid and why any were
-excluded, then the reliability figures, H2 and the action grid, and writes
-`analysis/stage2_results.json`.
+It prints how many responses arrived, how many were valid and why the rest were
+excluded, then Cronbach's α per published quadrant, Kendall's W, Fleiss' κ, H2
+with its permutation p-value and bootstrap interval, and the action grid, and
+writes `analysis/stage2_results.json`.
+
+The pipeline has already been run end to end on a generated file
+(`python3 analysis/make_test_responses.py`), so the headers, the screening rules
+and the analysis are known to fit together. Those numbers are invented and must
+never be reported.
 
 ## Sample size
 
-The power simulation in Stage 1 fixed the target: **30–40 valid responses, 20 as
-the floor**. At 20 valid raters the H2 test has about 70% power to detect a
-correlation of 0.5 and 86% for 0.6. Below 20, report the correlation with its
-bootstrap interval and do not claim support or non-support.
+Target **30–40 valid responses, floor 20** (manuscript, sampling strategy). At 20
+valid raters H2 has about 70% power for ρ = 0.5 and 86% for 0.6. Below 20, report
+ρ with its bootstrap interval and call Stage 2 a pilot rather than claiming
+support or non-support.
 
-## Screening rules (applied by the script, state them in the paper)
+## Screening (applied by the script; the paper reports the counts)
 
 1. Attention check answered with anything other than 4 → excluded.
-2. More than 20% of the 106 ratings left blank → excluded.
-3. The same value for every rating (straight-lining) → excluded.
+2. More than 20% of the 106 ratings blank → excluded.
+3. The same value given to all 106 ratings → excluded.
 
-The script prints the count for each reason, which is what the paper's response
-table reports.
+## Before the link goes out
+
+- [ ] Item wording copied from Wallace and Keil (2004), Table 1.
+- [ ] Background questions copied from Garcia et al. (2024), Questions 2–10.
+- [ ] Institution and contact filled into Part A.
+- [ ] Three practitioners have read the form (the comprehension check). Only the
+      agile framing text may change as a result; the adopted items may not.
+- [ ] A test submission exported and run through the script without the
+      "rating columns not found" error.
+- [ ] Settings → Responses → "Collect email addresses" is **off**, so the form
+      matches what the consent page promises.
+- [ ] OSF pre-registration posted, or the sentence claiming it removed from the
+      manuscript.
