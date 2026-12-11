@@ -91,6 +91,7 @@ analysis/
   stage2_practitioner_analysis.py  survey screening, reliability, agreement, H2, action grid
   export_dashboard_model.py        trains the final model and writes dashboard/model.js
   make_sample_jira_export.py       writes the sample Jira export used by the import demo
+  make_test_responses.py           fake survey export, to test the Stage 2 pipeline before real data
   build_database.py                turns the CSV into data/project_risk.sqlite for browsing
   queries.sql                      worked example queries against that database
   stage1_results.json              all Stage 1 results
@@ -105,6 +106,9 @@ data/
   project_risk_raw_dataset.csv     Kaggle "Project management Risk Raw" (CDLA-Permissive-1.0)
   project_risk.sqlite              the same data as a database; built on demand, not committed
 .vscode/                           tasks, debug configurations and extension suggestions
+survey/
+  instrument.md                    the Stage 2 form to build: items, scales, attention check, headers
+  recruitment.md                   how the raters are approached, and the checks before the link goes out
 manuscript/main.tex                IEEE manuscript (Deliverable 2), compiled on Overleaf
 ```
 
@@ -187,6 +191,32 @@ python3 dashboard/serve.py 8766
 ```
 
 Then open <http://localhost:8766>. All random steps use fixed seeds (11, 22, 33, 44, 55), so the numbers are reproduced exactly.
+
+## Stage 2: the practitioner survey
+
+Stage 2 asks practitioners to rate the 53 published risk items (Wallace and Keil,
+2004) for importance and for how much control a team has over them (Keil et al.,
+1998), on the 1–7 scale of the source. The instrument is **adopted, not newly
+developed**, which is why the items may not be reworded.
+
+- [survey/instrument.md](survey/instrument.md) — the form to build: consent text,
+  profile questions, both rating grids, the attention check, and the exact column
+  headers the analysis needs. The item wording itself must be copied from Table 1
+  of the source paper.
+- [survey/recruitment.md](survey/recruitment.md) — how the raters are approached,
+  and the checks to complete before the link goes out.
+- `analysis/stage2_practitioner_analysis.py responses.csv` — screening, Cronbach's
+  α, Kendall's W, Fleiss' κ, H2 (Spearman of model ranking against practitioner
+  ranking over the 22 crosswalk factors) and the importance × control grid.
+
+The pipeline has been run end to end on a generated file
+(`analysis/make_test_responses.py`), so the headers, the screening rules and the
+analysis are known to fit together. That file is made up and is ignored by git:
+**no number from it belongs in the manuscript.** Target 30–40 valid responses,
+floor 20.
+
+Status: **no data collected yet.** Both H1-adjacent claims about practitioner
+agreement and H2 itself wait on this.
 
 ## Important caveat
 
