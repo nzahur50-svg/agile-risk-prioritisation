@@ -205,6 +205,10 @@ developed**, which is why the items may not be reworded.
   of the source paper.
 - [survey/recruitment.md](survey/recruitment.md) — how the raters are approached,
   and the checks to complete before the link goes out.
+- [survey/preregistration.md](survey/preregistration.md) — the OSF pre-registration,
+  filled in from the decisions already fixed here. It must be registered before the
+  survey link is sent to anyone, or the manuscript's pre-registration sentence has
+  to be softened.
 - `analysis/stage2_practitioner_analysis.py responses.csv` — screening, Cronbach's
   α, Kendall's W, Fleiss' κ, H2 (Spearman of model ranking against practitioner
   ranking over the 22 crosswalk factors) and the importance × control grid.
