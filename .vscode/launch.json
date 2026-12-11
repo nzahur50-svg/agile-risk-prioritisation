@@ -1,0 +1,36 @@
+{
+  // Run and Debug (the play icon in the left bar). Use these when you want to stop
+  // the script part-way and look at the numbers: click in the gutter to set a
+  // breakpoint first.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug: Stage 1 feasibility analysis",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/analysis/stage1_feasibility_analysis.py",
+      "args": ["${workspaceFolder}/data/project_risk_raw_dataset.csv"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Debug: build the database",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/analysis/build_database.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Debug: the Python file I have open",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

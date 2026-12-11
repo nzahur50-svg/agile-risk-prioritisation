@@ -1,0 +1,57 @@
+{
+  // Run these from VS Code: Terminal > Run Task..., or Cmd+Shift+P then "Run Task".
+  // Each one is just a command line; nothing here is magic.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Dashboard: run locally",
+      "detail": "Serves the dashboard at http://localhost:8766 and opens it. Stop it with the bin icon in the terminal panel.",
+      "type": "shell",
+      "command": "python3 dashboard/serve.py 8766",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Database: build from the CSV",
+      "detail": "Writes data/project_risk.sqlite so the data can be browsed and queried. Safe to re-run.",
+      "type": "shell",
+      "command": "python3 analysis/build_database.py",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Analysis: Stage 1 feasibility (several minutes)",
+      "detail": "Re-runs the five train/test splits and rewrites analysis/stage1_results.json.",
+      "type": "shell",
+      "command": "python3 analysis/stage1_feasibility_analysis.py data/project_risk_raw_dataset.csv",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Analysis: Stage 1 refinement (several minutes)",
+      "detail": "Re-runs the refinement checks and rewrites analysis/stage1_refinement_results.json.",
+      "type": "shell",
+      "command": "python3 analysis/stage1_refinement_analysis.py data/project_risk_raw_dataset.csv",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Dashboard: rebuild the model (several minutes)",
+      "detail": "Re-trains the final model on all 1,381 IT projects and rewrites dashboard/model.js.",
+      "type": "shell",
+      "command": "python3 analysis/export_dashboard_model.py data/project_risk_raw_dataset.csv",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Jira: regenerate the sample export",
+      "detail": "Rewrites dashboard/sample-jira-export.csv, the made-up project used to demonstrate the import.",
+      "type": "shell",
+      "command": "python3 analysis/make_sample_jira_export.py",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    }
+  ]
+}

@@ -91,6 +91,8 @@ analysis/
   stage2_practitioner_analysis.py  survey screening, reliability, agreement, H2, action grid
   export_dashboard_model.py        trains the final model and writes dashboard/model.js
   make_sample_jira_export.py       writes the sample Jira export used by the import demo
+  build_database.py                turns the CSV into data/project_risk.sqlite for browsing
+  queries.sql                      worked example queries against that database
   stage1_results.json              all Stage 1 results
   stage1_refinement_results.json   all refinement results
 dashboard/
@@ -98,10 +100,71 @@ dashboard/
   model.js                         generated model and results
   jira-import.js                   reads a Jira CSV export and derives the factors
   sample-jira-export.csv           generated sample export for the import demo
+  serve.py                         local server for the dashboard (no caching)
 data/
   project_risk_raw_dataset.csv     Kaggle "Project management Risk Raw" (CDLA-Permissive-1.0)
+  project_risk.sqlite              the same data as a database; built on demand, not committed
+.vscode/                           tasks, debug configurations and extension suggestions
 manuscript/main.tex                IEEE manuscript (Deliverable 2), compiled on Overleaf
 ```
+
+## Seeing the data behind the readings
+
+Two ways, because a tool that cannot be checked is only a demonstration.
+
+**In the dashboard.** The *Browse the data* tab reads
+`data/project_risk_raw_dataset.csv` and shows it as it is stored: the 1,381 IT
+projects, searchable and filterable by risk level, one factor at a time compared
+across the four levels, and every one of the 48 factors of any single project.
+Any record can be loaded straight into the simulator, which puts the model's
+prediction next to the label the dataset gives that project. Nothing on that tab
+is a prediction.
+
+**As a database.** `analysis/build_database.py` writes `data/project_risk.sqlite`:
+table `projects` (all 4,000, typed), view `it_projects` (the 1,381 modelled),
+view `risk_counts`, and table `factors` listing each factor and whether the study
+treats it as a lever. The database is derived, so it is not committed; rebuild it
+in a second. Nothing in the analysis reads it — the scripts read the CSV — so it
+can be deleted at any time without affecting a result.
+
+```bash
+python3 analysis/build_database.py
+```
+
+```bash
+sqlite3 data/project_risk.sqlite < analysis/queries.sql
+```
+
+`analysis/queries.sql` holds worked examples: the spread of risk levels, how the
+numeric factors differ level by level, the range of every number the dashboard
+accepts, and one project in full.
+
+## Running it in VS Code
+
+Open the project folder in VS Code (`File → Open Folder`). It suggests four
+extensions the first time: Python, SQLite Viewer, Rainbow CSV and LaTeX Workshop.
+None is required; the first two are what make the data readable.
+
+`Terminal → Run Task...` lists the things worth running, each one a plain command
+with no setup:
+
+| Task | What it does |
+| --- | --- |
+| Dashboard: run locally | serves the project at <http://localhost:8766> and redirects to the dashboard |
+| Database: build from the CSV | writes `data/project_risk.sqlite` |
+| Analysis: Stage 1 feasibility | re-runs the five splits, rewrites `stage1_results.json` |
+| Analysis: Stage 1 refinement | re-runs the refinement checks |
+| Dashboard: rebuild the model | re-trains on all 1,381 IT projects, rewrites `model.js` |
+| Jira: regenerate the sample export | rewrites `sample-jira-export.csv` |
+
+The dashboard has to be served rather than opened as a file, because the browser
+blocks a page loaded from disk from reading the data file next to it. Serve it
+from the project folder, not from `dashboard/`, or the *Browse the data* tab
+cannot reach `data/`.
+
+`Run and Debug` (the play icon) has three configurations for stepping through the
+Python with breakpoints: the Stage 1 analysis, the database build, and whichever
+file is open.
 
 ## Reproduce
 
@@ -120,10 +183,10 @@ python3 analysis/export_dashboard_model.py data/project_risk_raw_dataset.csv
 ```
 
 ```bash
-python3 -m http.server 8000 --directory dashboard
+python3 dashboard/serve.py 8766
 ```
 
-Then open <http://localhost:8000>. All random steps use fixed seeds (11, 22, 33, 44, 55), so the numbers are reproduced exactly.
+Then open <http://localhost:8766>. All random steps use fixed seeds (11, 22, 33, 44, 55), so the numbers are reproduced exactly.
 
 ## Important caveat
 

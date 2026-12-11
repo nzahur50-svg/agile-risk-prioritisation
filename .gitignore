@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 analysis/stage2_results.json
 responses*.csv
+data/project_risk.sqlite
+.claude/

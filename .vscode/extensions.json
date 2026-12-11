@@ -1,0 +1,10 @@
+{
+  // VS Code offers to install these the first time the project is opened.
+  // None of them is required to run anything; they make the files easier to read.
+  "recommendations": [
+    "ms-python.python",            // run and debug the analysis scripts
+    "qwtel.sqlite-viewer",         // click data/project_risk.sqlite to browse it
+    "mechatroner.rainbow-csv",     // colours the CSV columns so they line up
+    "james-yu.latex-workshop"      // build manuscript/main.tex (needs a TeX install)
+  ]
+}

@@ -39,7 +39,7 @@ main{padding-block:22px 48px}
 @media(min-width:960px){.inputs{order:0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
 label.f{display:block;margin:10px 0 2px;font-weight:500;font-size:14px}
 .f small{color:var(--mute);font-weight:400}
-select,input[type=number]{font:15px Inter,sans-serif;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+select,input[type=number],input[type=search]{font:15px Inter,sans-serif;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .rng{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center}
 input[type=range]{width:100%;accent-color:var(--acc)}
 details summary{cursor:pointer;font-weight:600;margin-top:14px}
@@ -100,6 +100,13 @@ h2{font-size:24px;margin:0 0 8px}
 .evd li{margin:3px 0}
 .evd b{color:var(--ink);font-weight:600}
 .cap{font-size:12.5px;color:var(--coral)}
+.kv{display:grid;gap:0 18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kv>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0;font-size:13.5px}
+.kv span{color:var(--mute)}.kv b{font-weight:600;text-align:right;white-space:nowrap}
+.kv>div.used{background:color-mix(in srgb,var(--tint) 55%,transparent)}
+tr.pick{cursor:pointer}tr.pick:hover{background:var(--tint)}
+.lvl{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 </style>
 
 <header class="pad"><div class="wrap">
@@ -108,6 +115,7 @@ h2{font-size:24px;margin:0 0 8px}
   <nav role="tablist">
     <button role="tab" data-tab="sim" aria-selected="true">Simulate a project</button>
     <button role="tab" data-tab="jira" aria-selected="false">Import from Jira</button>
+    <button role="tab" data-tab="data" aria-selected="false">Browse the data</button>
     <button role="tab" data-tab="how" aria-selected="false">How it works</button>
     <button role="tab" data-tab="ev" aria-selected="false">Model evidence</button>
     <button role="tab" data-tab="s2" aria-selected="false">Stage 2 status</button>
@@ -233,6 +241,52 @@ h2{font-size:24px;margin:0 0 8px}
       <b>Read the thresholds as assumptions, not measurements.</b> The 1,381 training projects never defined how much sprint churn counts as “Volatile” requirements, or how far behind a burndown has to be before a project is under schedule pressure. The cut-offs here are reasonable choices, not calibrated ones. Asking practitioners where those lines sit is exactly the kind of question Stage 2 is for. Until then, treat an imported reading as a prompt for discussion, not a measurement.
     </div>
   </div>
+</section>
+
+<section id="tab-data" hidden>
+  <h2>Browse the data the model learned from</h2>
+  <p class="lead">This is the data file itself, read straight from the project folder: 4,000 project records, of which the 1,381 IT projects are the ones the model was trained and tested on. Nothing on this tab is a prediction. It is here so that every number the tool shows can be checked against the records behind it.</p>
+  <div class="chips" id="dstats"><span class="note">Loading the data file&hellip;</span></div>
+  <p class="cap" id="derr" hidden></p>
+
+  <div class="cols" style="margin-top:18px;display:grid;gap:18px">
+    <div class="panel">
+      <h3>Compare one factor across the four risk levels</h3>
+      <p class="note">For a factor recorded as a number you get its average at each risk level; for a factor recorded in words you get the share of projects at each level. A factor that tells you something about risk shows a clear slope. Several do not, which is part of why the model is right 62% of the time rather than 95%.</p>
+      <label class="f" for="dfac">Factor</label>
+      <select id="dfac"></select>
+      <div id="dcmp" style="margin-top:14px"></div>
+    </div>
+
+    <div class="panel">
+      <h3>The records themselves</h3>
+      <div class="row" style="gap:14px;align-items:flex-end">
+        <div style="flex:1 1 140px"><label class="f" for="dlevel">Risk level</label>
+          <select id="dlevel"><option value="">All levels</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+        <div style="flex:2 1 190px"><label class="f" for="dq">Search any value</label>
+          <input id="dq" type="search" placeholder="PROJ_0042, Volatile, Kanban&hellip;"></div>
+      </div>
+      <p class="note" id="dcount" style="margin-top:12px"></p>
+      <div class="scroll"><table><thead id="dhead"></thead><tbody id="dbody"></tbody></table></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="dprev">&larr; Previous</button>
+        <button class="btn" id="dnext">Next &rarr;</button>
+        <span class="note" id="dpage"></span>
+      </div>
+      <p class="note" style="margin-top:8px">Click any row to see all 48 factors of that project, and to load it into the simulator.</p>
+    </div>
+  </div>
+
+  <div class="panel" id="dOne" hidden style="margin-top:18px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h3 id="dOneTitle"></h3><p class="note" id="dOneNote" style="margin-top:2px"></p></div>
+      <button class="btn solid" id="dUse">Load this project into the simulator</button>
+    </div>
+    <div class="kv" id="dOneKV" style="margin-top:12px"></div>
+    <p class="note" style="margin-top:10px">Tinted rows are the factors the model uses. The project's own risk level is the label a human would have to agree with; the simulator will show you what the model predicts for it.</p>
+  </div>
+
+  <div class="warn" style="margin-top:18px"><b>These records are simulated.</b> The dataset page states they were generated for practising analysis, so they are realistic in shape but they are not evidence about real companies. The same file is also available as a database, <code>data/project_risk.sqlite</code>, built by <code>python3 analysis/build_database.py</code>; open it in VS Code to ask questions of it in SQL, or run the examples in <code>analysis/queries.sql</code>.</div>
 </section>
 
 <section id="tab-how" hidden>
@@ -476,7 +530,8 @@ document.addEventListener('click', e => {
   const tab = e.target.closest('[data-tab]');
   if (tab){
     document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b === tab));
-    ['sim','jira','how','ev','s2'].forEach(n => $('tab-' + n).hidden = n !== tab.dataset.tab);
+    ['sim','jira','data','how','ev','s2'].forEach(n => $('tab-' + n).hidden = n !== tab.dataset.tab);
+    if (tab.dataset.tab === 'data') loadDataOnce();
   }
 });
 $('undo').onclick = () => { if (!history.length) return; state = history.pop(); $('undo').disabled = !history.length; syncInputs(); update(); };
@@ -616,5 +671,147 @@ $('refine').innerHTML = `<table><thead><tr><th>Variant</th><th style="text-align
 <tr><td>Class-weighted (finds more High/Critical)</td><td class="n">${f3(R.lr_weighted.macro_f1.mean)}</td></tr>
 <tr><td>Only 12 strongest factors</td><td class="n">${f3(R.lr_top12.macro_f1.mean)}</td></tr>
 <tr><td>Applied to non-IT projects</td><td class="n">${f3(R.transfer_non_it.macro_f1.mean)}</td></tr></tbody></table>`;
+
+// ---------- browse the data ----------
+// The data file is read and shown exactly as it is on disk. Nothing here predicts
+// anything; it is the evidence behind everything the other tabs say.
+const DATA_PATHS = ['../data/project_risk_raw_dataset.csv',     // served from the project folder
+                    'data/project_risk_raw_dataset.csv',        // published page
+                    'project_risk_raw_dataset.csv'];
+const PER_PAGE = 25;
+const SHOW = ['Project_ID', 'Risk_Level'].concat(
+  M.factors.slice().sort((a, b) => M.factor_meta[a].importance_rank - M.factor_meta[b].importance_rank).slice(0, 6));
+let DATA = null, IT = null, dpage = 0, dLoaded = false, dRow = null, dAllCols = [];
+
+function loadDataOnce(){
+  if (dLoaded) return;
+  dLoaded = true;
+  (async () => {
+    let text = null, tried = [];
+    for (const path of DATA_PATHS){
+      try { const r = await fetch(path); if (r.ok){ text = await r.text(); break; } tried.push(path); }
+      catch (e){ tried.push(path); }
+    }
+    if (text === null){
+      dLoaded = false;
+      $('dstats').innerHTML = '';
+      $('derr').textContent = 'Could not find the data file. It was looked for at ' + tried.join(', ')
+        + '. Run the dashboard with "python3 dashboard/serve.py 8766" from the project folder so the data folder is reachable.';
+      $('derr').hidden = false;
+      return;
+    }
+    const lines = text.trim().split(/\r?\n/);
+    dAllCols = lines[0].split(',');
+    DATA = lines.slice(1).map(line => {
+      const cells = line.split(','), row = {};
+      dAllCols.forEach((c, i) => row[c] = cells[i]);
+      return row;
+    });
+    IT = DATA.filter(r => r.Project_Type === 'IT');
+    const counts = {};
+    IT.forEach(r => counts[r.Risk_Level] = (counts[r.Risk_Level] || 0) + 1);
+    $('dstats').innerHTML = stat(DATA.length.toLocaleString(), 'projects in the file')
+      + stat(IT.length.toLocaleString(), 'IT projects, used here')
+      + stat(dAllCols.length, 'columns')
+      + LV.map((l, i) => stat(counts[l] || 0, l + ', ' + pct((counts[l] || 0) / IT.length))).join('');
+    $('dfac').innerHTML = M.factors.slice()
+      .sort((a, b) => M.factor_meta[a].importance_rank - M.factor_meta[b].importance_rank)
+      .map(f => `<option value="${esc(f)}">${esc(M.factor_meta[f].label)} \u2014 importance rank ${M.factor_meta[f].importance_rank}</option>`).join('');
+    $('dhead').innerHTML = '<tr>' + SHOW.map(c =>
+      `<th>${esc(c === 'Project_ID' ? 'Project' : c === 'Risk_Level' ? 'Risk level' : M.factor_meta[c].label)}</th>`).join('') + '</tr>';
+    compareFactor();
+    drawRows();
+  })();
+}
+
+function dFiltered(){
+  const lv = $('dlevel').value, q = $('dq').value.trim().toLowerCase();
+  return IT.filter(r => (!lv || r.Risk_Level === lv) &&
+    (!q || dAllCols.some(c => String(r[c] || '').toLowerCase().includes(q))));
+}
+
+function drawRows(){
+  if (!IT) return;
+  const rows = dFiltered(), pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+  dpage = Math.min(dpage, pages - 1);
+  const slice = rows.slice(dpage * PER_PAGE, dpage * PER_PAGE + PER_PAGE);
+  $('dcount').textContent = rows.length === IT.length
+    ? 'All ' + IT.length.toLocaleString() + ' IT projects.'
+    : rows.length.toLocaleString() + ' of ' + IT.length.toLocaleString() + ' IT projects match.';
+  $('dbody').innerHTML = slice.map(r => '<tr class="pick" data-id="' + esc(r.Project_ID) + '">' + SHOW.map(c => {
+    if (c === 'Risk_Level'){
+      const i = LV.indexOf(r.Risk_Level);
+      return `<td><span class="lvl" style="background:${COL[i] || 'var(--mute)'}"></span>${esc(r.Risk_Level)}</td>`;
+    }
+    const numeric = c !== 'Project_ID' && M.factor_meta[c] && M.factor_meta[c].type === 'numeric';
+    return `<td${numeric ? ' class="n"' : ''}>${esc(r[c])}</td>`;
+  }).join('') + '</tr>').join('') || '<tr><td colspan="' + SHOW.length + '" class="note">Nothing matches that search.</td></tr>';
+  $('dpage').textContent = 'Page ' + (dpage + 1) + ' of ' + pages;
+  $('dprev').disabled = dpage === 0;
+  $('dnext').disabled = dpage >= pages - 1;
+}
+
+function compareFactor(){
+  if (!IT) return;
+  const f = $('dfac').value, meta = M.factor_meta[f];
+  const groups = LV.map(l => IT.filter(r => r.Risk_Level === l));
+  let html;
+  if (meta.type === 'numeric'){
+    const dp = (M.num_meta[f] && M.num_meta[f].decimals != null) ? M.num_meta[f].decimals : 2;
+    const avg = groups.map(g => g.reduce((s, r) => s + Number(r[f]), 0) / (g.length || 1));
+    const max = Math.max.apply(null, avg) || 1;
+    html = avg.map((v, i) => hbar(LV[i], v, max, COL[i], v.toFixed(Math.max(dp, 2)))).join('')
+      + '<p class="note">Average ' + esc(meta.label.toLowerCase()) + ' of the projects at each risk level.</p>';
+  } else {
+    const levels = M.cat_meta[f].levels;
+    html = '<div class="scroll"><table><thead><tr><th>' + esc(meta.label) + '</th>'
+      + LV.map(l => '<th style="text-align:right">' + l + '</th>').join('') + '</tr></thead><tbody>'
+      + levels.map(lv => '<tr><td>' + esc(lv) + '</td>' + groups.map(g => {
+          const share = g.length ? g.filter(r => r[f] === lv).length / g.length : 0;
+          return '<td class="n">' + pct(share) + '</td>';
+        }).join('') + '</tr>').join('')
+      + '</tbody></table></div><p class="note">Share of the projects at each risk level that were recorded with each value. Columns add to 100%.</p>';
+  }
+  $('dcmp').innerHTML = html;
+}
+
+function showOne(id){
+  dRow = IT.find(r => r.Project_ID === id);
+  if (!dRow) return;
+  $('dOne').hidden = false;
+  $('dOneTitle').textContent = dRow.Project_ID + ' \u2014 recorded as ' + dRow.Risk_Level + ' risk';
+  $('dOneNote').textContent = 'One record from the data file, shown exactly as it is stored.';
+  $('dOneKV').innerHTML = dAllCols.filter(c => c !== 'Project_ID').map(c =>
+    `<div${M.factor_meta[c] ? ' class="used"' : ''}><span>${esc(M.factor_meta[c] ? M.factor_meta[c].label : c.replace(/_/g, ' '))}</span><b>${esc(dRow[c])}</b></div>`).join('');
+  $('dOne').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+$('dlevel').onchange = () => { dpage = 0; drawRows(); };
+$('dq').oninput = () => { dpage = 0; drawRows(); };
+$('dfac').onchange = compareFactor;
+$('dprev').onclick = () => { if (dpage > 0){ dpage--; drawRows(); } };
+$('dnext').onclick = () => { dpage++; drawRows(); };
+$('dbody').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]');
+  if (tr) showOne(tr.dataset.id);
+});
+
+$('dUse').onclick = () => {
+  if (!dRow) return;
+  history.push({...state}); $('undo').disabled = false;
+  source = {}; evidence = {};
+  state = {};
+  M.factors.forEach(c => state[c] = M.factor_meta[c].type === 'categorical' ? dRow[c] : Number(dRow[c]));
+  base = {...state};
+  if (!$('preset').querySelector('option[value="_data"]'))
+    $('preset').insertAdjacentHTML('afterbegin', '<option value="_data">Loaded from the data file</option>');
+  $('preset').value = '_data';
+  $('presetNote').textContent = 'Project ' + dRow.Project_ID + ', read from the data file. '
+    + 'All 48 factors are the stored values, so the prediction below is the model applied to a real record of the training data.';
+  $('actual').textContent = 'Label in the dataset: ' + dRow.Risk_Level;
+  buildInputs(); update();
+  document.querySelector('[data-tab="sim"]').click();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+};
 }
 </script>

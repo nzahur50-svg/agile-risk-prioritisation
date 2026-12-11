@@ -1,0 +1,16 @@
+{
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.DS_Store": true
+  },
+  "files.associations": { "*.sqlite": "sqlite" },
+  "search.exclude": {
+    "data/project_risk_raw_dataset.csv": true,
+    "data/project_risk.sqlite": true,
+    "dashboard/model.js": true
+  },
+  "python.analysis.typeCheckingMode": "off",
+  "editor.rulers": [96],
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true
+}
